@@ -136,7 +136,7 @@ export const neo4jDependency: Dependency = {
 
 ### Configuration Status
 ```
-GOOGLE_AI_API_KEY=AIzaSyBRYPbAKZgAacFMdIFL7tYki-nsTdrfFQM
+GOOGLE_AI_API_KEY=[REDACTED-GOOGLE-API-KEY]
 VOYAGE_API_KEY=pa-wwAxvxKuGhoKbjPa83E0oUz58HpJbPBKtNGYEG8JV3X
 TAVILY_API_KEY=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
 ```
