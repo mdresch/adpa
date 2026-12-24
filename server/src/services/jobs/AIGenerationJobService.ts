@@ -685,34 +685,6 @@ export class AIGenerationJobService {
       if (insertResult.rows.length > 0) {
         createdDocumentId = insertResult.rows[0].id
 
-        if (generationMetadata.compliance_status === 'PENDING_HUMAN_APPROVAL' || generationMetadata.compliance_status === 'PENDING_APPROVAL') {
-          try {
-            const approvalRequestId = uuidv4()
-            await db.query(
-              `INSERT INTO approval_requests (id, request_type, change_request_id, status, priority, severity, created_by)
-               VALUES ($1, $2, $3, $4, $5, $6, $7)`,
-              [approvalRequestId, 'document_generation', createdDocumentId, 'pending', 'medium', 'low', userId || null]
-            )
-            
-            await db.query(`UPDATE documents SET status = 'pending_approval' WHERE id = $1`, [createdDocumentId])
-
-            const { notificationService } = await Promise.resolve().then(() => require('../notificationService'))
-            if (notificationService.sendNotification) {
-              await notificationService.sendNotification({
-                notification_type: 'APPROVAL_REQUEST',
-                reference_type: 'document',
-                reference_id: createdDocumentId,
-                project_id: projectIdForDoc,
-                recipients: [{ user_id: userId || undefined, destination: 'in_app', channel: 'in_app' }],
-                variables: { documentName: docName, approvalRequestId }
-              })
-            }
-            log.info(`[AI-JOB] Created approval request ${approvalRequestId} and sent notification for document ${createdDocumentId}`)
-          } catch (approvalErr) {
-            log.error(`[AI-JOB] Failed to create approval request for ${createdDocumentId}`, approvalErr)
-          }
-        }
-
         if (projectIdForDoc && docContent.trim()) {
           try {
             const { enqueueEntityPersistence } = await Promise.resolve().then(() => require('./enqueueEntityPersistence'))
@@ -732,6 +704,17 @@ export class AIGenerationJobService {
             log.error(`[AI-JOB] Failed to enqueue entity persistence for ${createdDocumentId}`, enqueueErr)
           }
         }
+
+        const { approvalWorkflowService } = await Promise.resolve().then(() => require('../approvalWorkflowService'))
+        await approvalWorkflowService.registerDocumentApproval(
+          projectIdForDoc,
+          createdDocumentId,
+          docName,
+          {
+            ...generationMetadata,
+            author_id: generationMetadata?.author_id || userId,
+          }
+        )
 
         if (template_id) {
           await AIGenerationJobService.incrementTemplateUsage(template_id, deps)

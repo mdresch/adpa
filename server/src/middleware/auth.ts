@@ -145,9 +145,10 @@ export const authenticateToken = async (req: AuthRequest, res: Response, next: N
         
         let user;
         try {
+          const displayName = (decoded as any).name || decoded.email.split('@')[0] || 'User';
           const insertResult = await pool.query(
-            "INSERT INTO users (id, email, role, permissions, is_active) VALUES ($1, $2, $3, $4, $5) RETURNING *",
-            [newUserId, decoded.email, role, JSON.stringify(permissions), true]
+            "INSERT INTO users (id, email, password_hash, name, role, permissions, is_active) VALUES ($1, $2, $3, $4, $5, $6, $7) RETURNING *",
+            [newUserId, decoded.email, 'firebase-auth', displayName, role, JSON.stringify(permissions), true]
           );
           
           user = insertResult.rows[0];

@@ -255,7 +255,7 @@ export default function TemplateBuilderPage() {
   const [promptQuality, setPromptQuality] = useState<PromptQualityIssue[]>([])
   const [showPatternDialog, setShowPatternDialog] = useState(false)
 
-  const frameworks = ["PMBOK 7", "BABOK", "TOGAF", "SABSA", "ZACHMAN", "FEAF", "DoDAF", "MODAF", "Custom"]
+  const frameworks = ["PMBOK 7", "BABOK v3", "DMBOK 2.0", "TOGAF", "SABSA", "COBIT", "ITIL", "Construction", "Design Thinking", "ZACHMAN", "FEAF", "DoDAF", "MODAF", "Custom"]
   const categories = [
     "Planning",
     "Stakeholder Management",
@@ -500,6 +500,14 @@ export default function TemplateBuilderPage() {
           created_with: "ai_guided_template_builder"
         },
         variables: variables,
+        template_paragraphs: sections.map((sec, idx) => ({
+          section_name: sec.title,
+          section_type: "paragraph" as const,
+          description: `Section ${idx + 1}: ${sec.title}`,
+          required: true,
+          order: sec.order || idx + 1,
+          prompt_guidance: sec.content?.trim() || undefined,
+        })),
         content: {
           sections: sections,
           metadata: {

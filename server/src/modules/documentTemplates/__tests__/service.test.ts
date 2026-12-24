@@ -126,14 +126,24 @@ describe('DocumentTemplateService', () => {
   })
 
   describe('getTemplateById', () => {
-    it('should return cached template if available', async () => {
-      const mockTemplate = { id: 'template-1', name: 'Test Template' }
+    it('should return cached template if available and accessible', async () => {
+      const mockTemplate = { id: 'template-1', name: 'Test Template', is_public: true, created_by: 'other-user' }
       mockCache.get.mockResolvedValue(mockTemplate)
 
       const result = await service.getTemplateById('template-1', mockUser)
 
       expect(result).toEqual(mockTemplate)
       expect(mockCache.get).toHaveBeenCalledWith('template:template-1')
+      expect(mockPool.query).not.toHaveBeenCalled()
+    })
+
+    it('should return null when cached private template belongs to another user', async () => {
+      const mockTemplate = { id: 'template-1', name: 'Private', is_public: false, template_scope: 'user', created_by: 'other-user' }
+      mockCache.get.mockResolvedValue(mockTemplate)
+
+      const result = await service.getTemplateById('template-1', mockUser)
+
+      expect(result).toBeNull()
       expect(mockPool.query).not.toHaveBeenCalled()
     })
 
@@ -291,17 +301,33 @@ describe('DocumentTemplateService', () => {
         .rejects.toThrow('Access denied')
     })
 
-    it('should allow admin to update any template', async () => {
-      const adminUser = { ...mockUser, role: 'admin' }
-      const mockUpdatedTemplate = { id: 'template-1', name: 'Updated' }
+    it('should allow admin and super_admin to update any non-standard template and preserve is_public via COALESCE', async () => {
+      const superAdminUser = { ...mockUser, role: 'super_admin' }
+      const mockUpdatedTemplate = { id: 'template-1', name: 'Updated', is_public: true }
 
       mockPool.query
-        .mockResolvedValueOnce({ rows: [{ created_by: 'other-user' }] } as any)
+        .mockResolvedValueOnce({ rows: [{ created_by: 'other-user', is_read_only: true, template_scope: 'standard' }] } as any)
         .mockResolvedValueOnce({ rows: [mockUpdatedTemplate] } as any)
+        .mockResolvedValueOnce({ rows: [{ count: '0' }] } as any)
 
-      const result = await service.updateTemplate('template-1', { name: 'Updated' }, adminUser)
+      const result = await service.updateTemplate('template-1', { name: 'Updated' }, superAdminUser)
 
       expect(result).toEqual(mockUpdatedTemplate)
+      const updateCall = mockPool.query.mock.calls.find(([query]) =>
+        String(query).includes('UPDATE templates')
+      )
+      expect(updateCall?.[0]).toContain('is_public = COALESCE($7, is_public)')
+      expect(updateCall?.[0]).not.toContain('is_public = false')
+    })
+
+    it('should deny non-super-admin updating a read-only standard template', async () => {
+      const adminUser = { ...mockUser, role: 'admin' }
+      mockPool.query.mockResolvedValueOnce({
+        rows: [{ created_by: 'user-123', is_read_only: true, template_scope: 'standard' }]
+      } as any)
+
+      await expect(service.updateTemplate('template-1', { name: 'Hack' }, adminUser))
+        .rejects.toThrow('Access denied')
     })
   })
 

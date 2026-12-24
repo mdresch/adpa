@@ -77,12 +77,12 @@ async function run() {
     await waitForDbReady();
 
     console.log('[TEST-RUNNER] Applying schema migrations to adpa_test_db on localhost:5433...');
-    const npxCmd = process.platform === 'win32' ? 'npx.cmd' : 'npx';
-    execSync(`"${npxCmd}" tsx scripts/run-migrations.ts --reset`, {
+    execSync('pnpm exec tsx scripts/run-migrations.ts --reset', {
       cwd: serverDir,
       env: {
         ...process.env,
         DATABASE_URL: TEST_DB_URL,
+        TEST_DATABASE_URL: TEST_DB_URL,
         NODE_ENV: 'test'
       },
       stdio: 'inherit'
@@ -99,8 +99,8 @@ async function run() {
       testCommand = process.execPath; // node executable
       testArgs = [path.join(serverDir, 'scripts', 'run-governed-features.mjs'), ...args.slice(1)];
     } else {
-      testCommand = process.platform === 'win32' ? 'npx.cmd' : 'npx';
-      testArgs = ['jest', ...args];
+      testCommand = 'pnpm';
+      testArgs = ['exec', 'jest', ...args];
     }
 
     console.log(`[TEST-RUNNER] Executing tests: ${testCommand} ${testArgs.join(' ')}`);
@@ -108,9 +108,11 @@ async function run() {
     exitCode = await new Promise((resolve) => {
       const child = spawn(testCommand, testArgs, {
         cwd: serverDir,
+        shell: process.platform === 'win32',
         env: {
           ...process.env,
           DATABASE_URL: TEST_DB_URL,
+          TEST_DATABASE_URL: TEST_DB_URL,
           DB_HOST: 'localhost',
           DB_PORT: '5433',
           DB_USER: 'test_user',

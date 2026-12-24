@@ -7,11 +7,12 @@
 
 INSERT INTO templates (
     id, name, description, framework, category, content, variables, is_public, created_by
-) VALUES (
+)
+SELECT
     gen_random_uuid(),
     'Business Analysis Planning and Monitoring Plan',
     'Comprehensive business analysis planning and monitoring plan covering BA approach, stakeholder engagement, governance, and performance monitoring',
-    'BABOK',
+    'BABOK v3',
     'Business Analysis Planning and Monitoring',
     '{
         "sections": [
@@ -55,130 +56,130 @@ INSERT INTO templates (
         }
     }',
     '[
-        {
-            "name": "initiative_name",
-            "type": "text",
-            "required": true,
-            "description": "Name of the business analysis initiative"
-        },
-        {
-            "name": "business_analyst",
-            "type": "text",
-            "required": true,
-            "description": "Name of the lead business analyst"
-        },
-        {
-            "name": "ba_approach",
-            "type": "text",
-            "required": true,
-            "description": "Business analysis approach and methodology"
-        },
-        {
-            "name": "initiative_start_date",
-            "type": "date",
-            "required": true,
-            "description": "Initiative start date"
-        },
-        {
-            "name": "initiative_end_date",
-            "type": "date",
-            "required": true,
-            "description": "Initiative end date"
-        },
-        {
-            "name": "ba_objectives",
-            "type": "array",
-            "required": true,
-            "description": "Business analysis objectives"
-        },
-        {
-            "name": "methodology_selection",
-            "type": "text",
-            "required": true,
-            "description": "Selected methodology and rationale"
-        },
-        {
-            "name": "analysis_techniques",
-            "type": "array",
-            "required": true,
-            "description": "Analysis techniques to be used"
-        },
-        {
-            "name": "deliverable_standards",
-            "type": "text",
-            "required": true,
-            "description": "Deliverable standards and templates"
-        },
-        {
-            "name": "quality_assurance_process",
-            "type": "text",
-            "required": true,
-            "description": "Quality assurance process"
-        },
-        {
-            "name": "change_management_process",
-            "type": "text",
-            "required": true,
-            "description": "Change management process"
-        },
-        {
-            "name": "stakeholders",
-            "type": "array",
-            "required": true,
-            "description": "Stakeholder information"
-        },
-        {
-            "name": "decision_making_process",
-            "type": "text",
-            "required": true,
-            "description": "Decision-making process"
-        },
-        {
-            "name": "approval_authorities",
-            "type": "array",
-            "required": true,
-            "description": "Approval authorities and processes"
-        },
-        {
-            "name": "review_signoff_process",
-            "type": "text",
-            "required": true,
-            "description": "Review and sign-off process"
-        },
-        {
-            "name": "escalation_procedures",
-            "type": "text",
-            "required": true,
-            "description": "Escalation procedures"
-        },
-        {
-            "name": "kpis",
-            "type": "array",
-            "required": true,
-            "description": "Key performance indicators"
-        },
-        {
-            "name": "progress_reporting",
-            "type": "text",
-            "required": true,
-            "description": "Progress reporting process"
-        },
-        {
-            "name": "quality_metrics",
-            "type": "array",
-            "required": true,
-            "description": "Quality metrics"
-        },
-        {
-            "name": "risk_monitoring",
-            "type": "text",
-            "required": true,
-            "description": "Risk monitoring process"
-        }
+            {
+                    "name": "initiative_name",
+                    "type": "text",
+                    "required": true,
+                    "description": "Name of the business analysis initiative"
+            },
+            {
+                    "name": "business_analyst",
+                    "type": "text",
+                    "required": true,
+                    "description": "Name of the lead business analyst"
+            },
+            {
+                    "name": "ba_approach",
+                    "type": "text",
+                    "required": true,
+                    "description": "Business analysis approach and methodology"
+            },
+            {
+                    "name": "initiative_start_date",
+                    "type": "date",
+                    "required": true,
+                    "description": "Initiative start date"
+            },
+            {
+                    "name": "initiative_end_date",
+                    "type": "date",
+                    "required": true,
+                    "description": "Initiative end date"
+            },
+            {
+                    "name": "ba_objectives",
+                    "type": "array",
+                    "required": true,
+                    "description": "Business analysis objectives"
+            },
+            {
+                    "name": "methodology_selection",
+                    "type": "text",
+                    "required": true,
+                    "description": "Selected methodology and rationale"
+            },
+            {
+                    "name": "analysis_techniques",
+                    "type": "array",
+                    "required": true,
+                    "description": "Analysis techniques to be used"
+            },
+            {
+                    "name": "deliverable_standards",
+                    "type": "text",
+                    "required": true,
+                    "description": "Deliverable standards and templates"
+            },
+            {
+                    "name": "quality_assurance_process",
+                    "type": "text",
+                    "required": true,
+                    "description": "Quality assurance process"
+            },
+            {
+                    "name": "change_management_process",
+                    "type": "text",
+                    "required": true,
+                    "description": "Change management process"
+            },
+            {
+                    "name": "stakeholders",
+                    "type": "array",
+                    "required": true,
+                    "description": "Stakeholder information"
+            },
+            {
+                    "name": "decision_making_process",
+                    "type": "text",
+                    "required": true,
+                    "description": "Decision-making process"
+            },
+            {
+                    "name": "approval_authorities",
+                    "type": "array",
+                    "required": true,
+                    "description": "Approval authorities and processes"
+            },
+            {
+                    "name": "review_signoff_process",
+                    "type": "text",
+                    "required": true,
+                    "description": "Review and sign-off process"
+            },
+            {
+                    "name": "escalation_procedures",
+                    "type": "text",
+                    "required": true,
+                    "description": "Escalation procedures"
+            },
+            {
+                    "name": "kpis",
+                    "type": "array",
+                    "required": true,
+                    "description": "Key performance indicators"
+            },
+            {
+                    "name": "progress_reporting",
+                    "type": "text",
+                    "required": true,
+                    "description": "Progress reporting process"
+            },
+            {
+                    "name": "quality_metrics",
+                    "type": "array",
+                    "required": true,
+                    "description": "Quality metrics"
+            },
+            {
+                    "name": "risk_monitoring",
+                    "type": "text",
+                    "required": true,
+                    "description": "Risk monitoring process"
+            }
     ]',
     true,
-    (SELECT id FROM users WHERE email = 'admin@adpa.com' LIMIT 1)
-);
+    (SELECT id FROM users WHERE email = 'admin@adpa.com' LIMIT 1)
+WHERE NOT EXISTS (SELECT 1 FROM templates WHERE name = 'Business Analysis Planning and Monitoring Plan');
 
 -- ============================================================================
 -- BABOK KNOWLEDGE AREA 2: ELICITATION AND COLLABORATION
@@ -186,11 +187,12 @@ INSERT INTO templates (
 
 INSERT INTO templates (
     id, name, description, framework, category, content, variables, is_public, created_by
-) VALUES (
+)
+SELECT
     gen_random_uuid(),
     'Elicitation and Collaboration Plan',
     'Comprehensive elicitation and collaboration plan covering requirements elicitation, stakeholder collaboration, and communication management',
-    'BABOK',
+    'BABOK v3',
     'Elicitation and Collaboration',
     '{
         "sections": [
@@ -240,88 +242,88 @@ INSERT INTO templates (
         }
     }',
     '[
-        {
-            "name": "initiative_name",
-            "type": "text",
-            "required": true,
-            "description": "Name of the business analysis initiative"
-        },
-        {
-            "name": "business_analyst",
-            "type": "text",
-            "required": true,
-            "description": "Name of the lead business analyst"
-        },
-        {
-            "name": "elicitation_approach",
-            "type": "text",
-            "required": true,
-            "description": "Overall elicitation approach"
-        },
-        {
-            "name": "elicitation_objectives",
-            "type": "array",
-            "required": true,
-            "description": "Elicitation objectives"
-        },
-        {
-            "name": "elicitation_techniques",
-            "type": "array",
-            "required": true,
-            "description": "Selected elicitation techniques"
-        },
-        {
-            "name": "collaboration_approach",
-            "type": "text",
-            "required": true,
-            "description": "Stakeholder collaboration approach"
-        },
-        {
-            "name": "stakeholder_groups",
-            "type": "array",
-            "required": true,
-            "description": "Stakeholder groups and collaboration methods"
-        },
-        {
-            "name": "communication_activities",
-            "type": "array",
-            "required": true,
-            "description": "Communication activities and plan"
-        },
-        {
-            "name": "elicitation_sessions",
-            "type": "array",
-            "required": true,
-            "description": "Planned elicitation sessions"
-        },
-        {
-            "name": "documentation_approach",
-            "type": "text",
-            "required": true,
-            "description": "Documentation approach"
-        },
-        {
-            "name": "documentation_templates",
-            "type": "array",
-            "required": true,
-            "description": "Documentation templates and standards"
-        },
-        {
-            "name": "review_approval_process",
-            "type": "text",
-            "required": true,
-            "description": "Review and approval process"
-        },
-        {
-            "name": "version_control",
-            "type": "text",
-            "required": true,
-            "description": "Version control process"
-        }
+            {
+                    "name": "initiative_name",
+                    "type": "text",
+                    "required": true,
+                    "description": "Name of the business analysis initiative"
+            },
+            {
+                    "name": "business_analyst",
+                    "type": "text",
+                    "required": true,
+                    "description": "Name of the lead business analyst"
+            },
+            {
+                    "name": "elicitation_approach",
+                    "type": "text",
+                    "required": true,
+                    "description": "Overall elicitation approach"
+            },
+            {
+                    "name": "elicitation_objectives",
+                    "type": "array",
+                    "required": true,
+                    "description": "Elicitation objectives"
+            },
+            {
+                    "name": "elicitation_techniques",
+                    "type": "array",
+                    "required": true,
+                    "description": "Selected elicitation techniques"
+            },
+            {
+                    "name": "collaboration_approach",
+                    "type": "text",
+                    "required": true,
+                    "description": "Stakeholder collaboration approach"
+            },
+            {
+                    "name": "stakeholder_groups",
+                    "type": "array",
+                    "required": true,
+                    "description": "Stakeholder groups and collaboration methods"
+            },
+            {
+                    "name": "communication_activities",
+                    "type": "array",
+                    "required": true,
+                    "description": "Communication activities and plan"
+            },
+            {
+                    "name": "elicitation_sessions",
+                    "type": "array",
+                    "required": true,
+                    "description": "Planned elicitation sessions"
+            },
+            {
+                    "name": "documentation_approach",
+                    "type": "text",
+                    "required": true,
+                    "description": "Documentation approach"
+            },
+            {
+                    "name": "documentation_templates",
+                    "type": "array",
+                    "required": true,
+                    "description": "Documentation templates and standards"
+            },
+            {
+                    "name": "review_approval_process",
+                    "type": "text",
+                    "required": true,
+                    "description": "Review and approval process"
+            },
+            {
+                    "name": "version_control",
+                    "type": "text",
+                    "required": true,
+                    "description": "Version control process"
+            }
     ]',
     true,
-    (SELECT id FROM users WHERE email = 'admin@adpa.com' LIMIT 1)
-);
+    (SELECT id FROM users WHERE email = 'admin@adpa.com' LIMIT 1)
+WHERE NOT EXISTS (SELECT 1 FROM templates WHERE name = 'Elicitation and Collaboration Plan');
 
 -- ============================================================================
 -- BABOK KNOWLEDGE AREA 3: REQUIREMENTS LIFE CYCLE MANAGEMENT
@@ -329,11 +331,12 @@ INSERT INTO templates (
 
 INSERT INTO templates (
     id, name, description, framework, category, content, variables, is_public, created_by
-) VALUES (
+)
+SELECT
     gen_random_uuid(),
     'Requirements Life Cycle Management Plan',
     'Comprehensive requirements life cycle management plan covering requirements traceability, maintenance, prioritization, and change management',
-    'BABOK',
+    'BABOK v3',
     'Requirements Life Cycle Management',
     '{
         "sections": [
@@ -383,130 +386,130 @@ INSERT INTO templates (
         }
     }',
     '[
-        {
-            "name": "initiative_name",
-            "type": "text",
-            "required": true,
-            "description": "Name of the business analysis initiative"
-        },
-        {
-            "name": "business_analyst",
-            "type": "text",
-            "required": true,
-            "description": "Name of the lead business analyst"
-        },
-        {
-            "name": "requirements_management_approach",
-            "type": "text",
-            "required": true,
-            "description": "Requirements management approach"
-        },
-        {
-            "name": "lifecycle_objectives",
-            "type": "array",
-            "required": true,
-            "description": "Requirements life cycle objectives"
-        },
-        {
-            "name": "traceability_approach",
-            "type": "text",
-            "required": true,
-            "description": "Requirements traceability approach"
-        },
-        {
-            "name": "traceability_relationships",
-            "type": "array",
-            "required": true,
-            "description": "Traceability relationships"
-        },
-        {
-            "name": "maintenance_process",
-            "type": "text",
-            "required": true,
-            "description": "Requirements maintenance process"
-        },
-        {
-            "name": "change_control_process",
-            "type": "text",
-            "required": true,
-            "description": "Change control process"
-        },
-        {
-            "name": "impact_analysis_process",
-            "type": "text",
-            "required": true,
-            "description": "Impact analysis process"
-        },
-        {
-            "name": "approval_process",
-            "type": "text",
-            "required": true,
-            "description": "Approval process"
-        },
-        {
-            "name": "prioritization_approach",
-            "type": "text",
-            "required": true,
-            "description": "Requirements prioritization approach"
-        },
-        {
-            "name": "prioritization_criteria",
-            "type": "array",
-            "required": true,
-            "description": "Prioritization criteria"
-        },
-        {
-            "name": "prioritized_requirements",
-            "type": "array",
-            "required": true,
-            "description": "Prioritized requirements list"
-        },
-        {
-            "name": "approval_authorities",
-            "type": "array",
-            "required": true,
-            "description": "Approval authorities by requirement type"
-        },
-        {
-            "name": "signoff_requirements",
-            "type": "text",
-            "required": true,
-            "description": "Sign-off requirements"
-        },
-        {
-            "name": "approval_tracking",
-            "type": "text",
-            "required": true,
-            "description": "Approval tracking process"
-        },
-        {
-            "name": "validation_approach",
-            "type": "text",
-            "required": true,
-            "description": "Requirements validation approach"
-        },
-        {
-            "name": "validation_techniques",
-            "type": "array",
-            "required": true,
-            "description": "Validation techniques"
-        },
-        {
-            "name": "validation_criteria",
-            "type": "array",
-            "required": true,
-            "description": "Validation criteria"
-        },
-        {
-            "name": "validation_schedule",
-            "type": "text",
-            "required": true,
-            "description": "Validation schedule"
-        }
+            {
+                    "name": "initiative_name",
+                    "type": "text",
+                    "required": true,
+                    "description": "Name of the business analysis initiative"
+            },
+            {
+                    "name": "business_analyst",
+                    "type": "text",
+                    "required": true,
+                    "description": "Name of the lead business analyst"
+            },
+            {
+                    "name": "requirements_management_approach",
+                    "type": "text",
+                    "required": true,
+                    "description": "Requirements management approach"
+            },
+            {
+                    "name": "lifecycle_objectives",
+                    "type": "array",
+                    "required": true,
+                    "description": "Requirements life cycle objectives"
+            },
+            {
+                    "name": "traceability_approach",
+                    "type": "text",
+                    "required": true,
+                    "description": "Requirements traceability approach"
+            },
+            {
+                    "name": "traceability_relationships",
+                    "type": "array",
+                    "required": true,
+                    "description": "Traceability relationships"
+            },
+            {
+                    "name": "maintenance_process",
+                    "type": "text",
+                    "required": true,
+                    "description": "Requirements maintenance process"
+            },
+            {
+                    "name": "change_control_process",
+                    "type": "text",
+                    "required": true,
+                    "description": "Change control process"
+            },
+            {
+                    "name": "impact_analysis_process",
+                    "type": "text",
+                    "required": true,
+                    "description": "Impact analysis process"
+            },
+            {
+                    "name": "approval_process",
+                    "type": "text",
+                    "required": true,
+                    "description": "Approval process"
+            },
+            {
+                    "name": "prioritization_approach",
+                    "type": "text",
+                    "required": true,
+                    "description": "Requirements prioritization approach"
+            },
+            {
+                    "name": "prioritization_criteria",
+                    "type": "array",
+                    "required": true,
+                    "description": "Prioritization criteria"
+            },
+            {
+                    "name": "prioritized_requirements",
+                    "type": "array",
+                    "required": true,
+                    "description": "Prioritized requirements list"
+            },
+            {
+                    "name": "approval_authorities",
+                    "type": "array",
+                    "required": true,
+                    "description": "Approval authorities by requirement type"
+            },
+            {
+                    "name": "signoff_requirements",
+                    "type": "text",
+                    "required": true,
+                    "description": "Sign-off requirements"
+            },
+            {
+                    "name": "approval_tracking",
+                    "type": "text",
+                    "required": true,
+                    "description": "Approval tracking process"
+            },
+            {
+                    "name": "validation_approach",
+                    "type": "text",
+                    "required": true,
+                    "description": "Requirements validation approach"
+            },
+            {
+                    "name": "validation_techniques",
+                    "type": "array",
+                    "required": true,
+                    "description": "Validation techniques"
+            },
+            {
+                    "name": "validation_criteria",
+                    "type": "array",
+                    "required": true,
+                    "description": "Validation criteria"
+            },
+            {
+                    "name": "validation_schedule",
+                    "type": "text",
+                    "required": true,
+                    "description": "Validation schedule"
+            }
     ]',
     true,
-    (SELECT id FROM users WHERE email = 'admin@adpa.com' LIMIT 1)
-);
+    (SELECT id FROM users WHERE email = 'admin@adpa.com' LIMIT 1)
+WHERE NOT EXISTS (SELECT 1 FROM templates WHERE name = 'Requirements Life Cycle Management Plan');
 
 -- ============================================================================
 -- BABOK KNOWLEDGE AREA 4: STRATEGY ANALYSIS
@@ -514,11 +517,12 @@ INSERT INTO templates (
 
 INSERT INTO templates (
     id, name, description, framework, category, content, variables, is_public, created_by
-) VALUES (
+)
+SELECT
     gen_random_uuid(),
     'Strategy Analysis Plan',
     'Comprehensive strategy analysis plan covering current state analysis, future state definition, and change strategy development',
-    'BABOK',
+    'BABOK v3',
     'Strategy Analysis',
     '{
         "sections": [
@@ -568,88 +572,88 @@ INSERT INTO templates (
         }
     }',
     '[
-        {
-            "name": "initiative_name",
-            "type": "text",
-            "required": true,
-            "description": "Name of the strategic analysis initiative"
-        },
-        {
-            "name": "business_analyst",
-            "type": "text",
-            "required": true,
-            "description": "Name of the lead business analyst"
-        },
-        {
-            "name": "strategic_analysis_approach",
-            "type": "text",
-            "required": true,
-            "description": "Strategic analysis approach"
-        },
-        {
-            "name": "strategic_objectives",
-            "type": "array",
-            "required": true,
-            "description": "Strategic objectives"
-        },
-        {
-            "name": "current_state_approach",
-            "type": "text",
-            "required": true,
-            "description": "Current state analysis approach"
-        },
-        {
-            "name": "business_capabilities",
-            "type": "array",
-            "required": true,
-            "description": "Business capabilities assessment"
-        },
-        {
-            "name": "vision_statement",
-            "type": "text",
-            "required": true,
-            "description": "Future state vision statement"
-        },
-        {
-            "name": "future_capabilities",
-            "type": "array",
-            "required": true,
-            "description": "Future state capabilities"
-        },
-        {
-            "name": "identified_gaps",
-            "type": "array",
-            "required": true,
-            "description": "Identified gaps between current and future state"
-        },
-        {
-            "name": "change_approach",
-            "type": "text",
-            "required": true,
-            "description": "Change approach"
-        },
-        {
-            "name": "implementation_strategy",
-            "type": "text",
-            "required": true,
-            "description": "Implementation strategy"
-        },
-        {
-            "name": "change_initiatives",
-            "type": "array",
-            "required": true,
-            "description": "Change initiatives"
-        },
-        {
-            "name": "strategic_risks",
-            "type": "array",
-            "required": true,
-            "description": "Strategic risks and mitigation strategies"
-        }
+            {
+                    "name": "initiative_name",
+                    "type": "text",
+                    "required": true,
+                    "description": "Name of the strategic analysis initiative"
+            },
+            {
+                    "name": "business_analyst",
+                    "type": "text",
+                    "required": true,
+                    "description": "Name of the lead business analyst"
+            },
+            {
+                    "name": "strategic_analysis_approach",
+                    "type": "text",
+                    "required": true,
+                    "description": "Strategic analysis approach"
+            },
+            {
+                    "name": "strategic_objectives",
+                    "type": "array",
+                    "required": true,
+                    "description": "Strategic objectives"
+            },
+            {
+                    "name": "current_state_approach",
+                    "type": "text",
+                    "required": true,
+                    "description": "Current state analysis approach"
+            },
+            {
+                    "name": "business_capabilities",
+                    "type": "array",
+                    "required": true,
+                    "description": "Business capabilities assessment"
+            },
+            {
+                    "name": "vision_statement",
+                    "type": "text",
+                    "required": true,
+                    "description": "Future state vision statement"
+            },
+            {
+                    "name": "future_capabilities",
+                    "type": "array",
+                    "required": true,
+                    "description": "Future state capabilities"
+            },
+            {
+                    "name": "identified_gaps",
+                    "type": "array",
+                    "required": true,
+                    "description": "Identified gaps between current and future state"
+            },
+            {
+                    "name": "change_approach",
+                    "type": "text",
+                    "required": true,
+                    "description": "Change approach"
+            },
+            {
+                    "name": "implementation_strategy",
+                    "type": "text",
+                    "required": true,
+                    "description": "Implementation strategy"
+            },
+            {
+                    "name": "change_initiatives",
+                    "type": "array",
+                    "required": true,
+                    "description": "Change initiatives"
+            },
+            {
+                    "name": "strategic_risks",
+                    "type": "array",
+                    "required": true,
+                    "description": "Strategic risks and mitigation strategies"
+            }
     ]',
     true,
-    (SELECT id FROM users WHERE email = 'admin@adpa.com' LIMIT 1)
-);
+    (SELECT id FROM users WHERE email = 'admin@adpa.com' LIMIT 1)
+WHERE NOT EXISTS (SELECT 1 FROM templates WHERE name = 'Strategy Analysis Plan');
 
 -- ============================================================================
 -- BABOK KNOWLEDGE AREA 5: REQUIREMENTS ANALYSIS AND DESIGN DEFINITION
@@ -657,11 +661,12 @@ INSERT INTO templates (
 
 INSERT INTO templates (
     id, name, description, framework, category, content, variables, is_public, created_by
-) VALUES (
+)
+SELECT
     gen_random_uuid(),
     'Requirements Analysis and Design Definition Plan',
     'Comprehensive requirements analysis and design definition plan covering requirements modeling, design options, and solution recommendations',
-    'BABOK',
+    'BABOK v3',
     'Requirements Analysis and Design Definition',
     '{
         "sections": [
@@ -711,118 +716,118 @@ INSERT INTO templates (
         }
     }',
     '[
-        {
-            "name": "initiative_name",
-            "type": "text",
-            "required": true,
-            "description": "Name of the analysis initiative"
-        },
-        {
-            "name": "business_analyst",
-            "type": "text",
-            "required": true,
-            "description": "Name of the lead business analyst"
-        },
-        {
-            "name": "analysis_approach",
-            "type": "text",
-            "required": true,
-            "description": "Requirements analysis approach"
-        },
-        {
-            "name": "analysis_objectives",
-            "type": "array",
-            "required": true,
-            "description": "Analysis objectives"
-        },
-        {
-            "name": "analysis_techniques",
-            "type": "array",
-            "required": true,
-            "description": "Analysis techniques to be used"
-        },
-        {
-            "name": "requirements_organization",
-            "type": "text",
-            "required": true,
-            "description": "Requirements organization approach"
-        },
-        {
-            "name": "requirement_relationships",
-            "type": "array",
-            "required": true,
-            "description": "Requirements relationships"
-        },
-        {
-            "name": "modeling_approach",
-            "type": "text",
-            "required": true,
-            "description": "Requirements modeling approach"
-        },
-        {
-            "name": "models",
-            "type": "array",
-            "required": true,
-            "description": "Models to be created"
-        },
-        {
-            "name": "design_approach",
-            "type": "text",
-            "required": true,
-            "description": "Design approach"
-        },
-        {
-            "name": "design_options",
-            "type": "array",
-            "required": true,
-            "description": "Design options"
-        },
-        {
-            "name": "recommendation_process",
-            "type": "text",
-            "required": true,
-            "description": "Solution recommendation process"
-        },
-        {
-            "name": "evaluation_criteria",
-            "type": "array",
-            "required": true,
-            "description": "Evaluation criteria"
-        },
-        {
-            "name": "recommended_solution",
-            "type": "text",
-            "required": true,
-            "description": "Recommended solution"
-        },
-        {
-            "name": "rationale",
-            "type": "text",
-            "required": true,
-            "description": "Recommendation rationale"
-        },
-        {
-            "name": "implementation_considerations",
-            "type": "text",
-            "required": true,
-            "description": "Implementation considerations"
-        },
-        {
-            "name": "architecture_overview",
-            "type": "text",
-            "required": true,
-            "description": "Solution architecture overview"
-        },
-        {
-            "name": "key_components",
-            "type": "array",
-            "required": true,
-            "description": "Key solution components"
-        }
+            {
+                    "name": "initiative_name",
+                    "type": "text",
+                    "required": true,
+                    "description": "Name of the analysis initiative"
+            },
+            {
+                    "name": "business_analyst",
+                    "type": "text",
+                    "required": true,
+                    "description": "Name of the lead business analyst"
+            },
+            {
+                    "name": "analysis_approach",
+                    "type": "text",
+                    "required": true,
+                    "description": "Requirements analysis approach"
+            },
+            {
+                    "name": "analysis_objectives",
+                    "type": "array",
+                    "required": true,
+                    "description": "Analysis objectives"
+            },
+            {
+                    "name": "analysis_techniques",
+                    "type": "array",
+                    "required": true,
+                    "description": "Analysis techniques to be used"
+            },
+            {
+                    "name": "requirements_organization",
+                    "type": "text",
+                    "required": true,
+                    "description": "Requirements organization approach"
+            },
+            {
+                    "name": "requirement_relationships",
+                    "type": "array",
+                    "required": true,
+                    "description": "Requirements relationships"
+            },
+            {
+                    "name": "modeling_approach",
+                    "type": "text",
+                    "required": true,
+                    "description": "Requirements modeling approach"
+            },
+            {
+                    "name": "models",
+                    "type": "array",
+                    "required": true,
+                    "description": "Models to be created"
+            },
+            {
+                    "name": "design_approach",
+                    "type": "text",
+                    "required": true,
+                    "description": "Design approach"
+            },
+            {
+                    "name": "design_options",
+                    "type": "array",
+                    "required": true,
+                    "description": "Design options"
+            },
+            {
+                    "name": "recommendation_process",
+                    "type": "text",
+                    "required": true,
+                    "description": "Solution recommendation process"
+            },
+            {
+                    "name": "evaluation_criteria",
+                    "type": "array",
+                    "required": true,
+                    "description": "Evaluation criteria"
+            },
+            {
+                    "name": "recommended_solution",
+                    "type": "text",
+                    "required": true,
+                    "description": "Recommended solution"
+            },
+            {
+                    "name": "rationale",
+                    "type": "text",
+                    "required": true,
+                    "description": "Recommendation rationale"
+            },
+            {
+                    "name": "implementation_considerations",
+                    "type": "text",
+                    "required": true,
+                    "description": "Implementation considerations"
+            },
+            {
+                    "name": "architecture_overview",
+                    "type": "text",
+                    "required": true,
+                    "description": "Solution architecture overview"
+            },
+            {
+                    "name": "key_components",
+                    "type": "array",
+                    "required": true,
+                    "description": "Key solution components"
+            }
     ]',
     true,
-    (SELECT id FROM users WHERE email = 'admin@adpa.com' LIMIT 1)
-);
+    (SELECT id FROM users WHERE email = 'admin@adpa.com' LIMIT 1)
+WHERE NOT EXISTS (SELECT 1 FROM templates WHERE name = 'Requirements Analysis and Design Definition Plan');
 
 -- ============================================================================
 -- BABOK KNOWLEDGE AREA 6: SOLUTION EVALUATION
@@ -830,11 +835,12 @@ INSERT INTO templates (
 
 INSERT INTO templates (
     id, name, description, framework, category, content, variables, is_public, created_by
-) VALUES (
+)
+SELECT
     gen_random_uuid(),
     'Solution Evaluation Plan',
     'Comprehensive solution evaluation plan covering solution assessment, performance analysis, and value realization',
-    'BABOK',
+    'BABOK v3',
     'Solution Evaluation',
     '{
         "sections": [
@@ -884,94 +890,94 @@ INSERT INTO templates (
         }
     }',
     '[
-        {
-            "name": "initiative_name",
-            "type": "text",
-            "required": true,
-            "description": "Name of the solution evaluation initiative"
-        },
-        {
-            "name": "business_analyst",
-            "type": "text",
-            "required": true,
-            "description": "Name of the lead business analyst"
-        },
-        {
-            "name": "evaluation_approach",
-            "type": "text",
-            "required": true,
-            "description": "Solution evaluation approach"
-        },
-        {
-            "name": "evaluation_objectives",
-            "type": "array",
-            "required": true,
-            "description": "Evaluation objectives"
-        },
-        {
-            "name": "assessment_approach",
-            "type": "text",
-            "required": true,
-            "description": "Solution assessment approach"
-        },
-        {
-            "name": "assessment_criteria",
-            "type": "array",
-            "required": true,
-            "description": "Assessment criteria"
-        },
-        {
-            "name": "assessment_methods",
-            "type": "array",
-            "required": true,
-            "description": "Assessment methods"
-        },
-        {
-            "name": "performance_metrics",
-            "type": "array",
-            "required": true,
-            "description": "Performance metrics"
-        },
-        {
-            "name": "expected_benefits",
-            "type": "array",
-            "required": true,
-            "description": "Expected benefits and value realization"
-        },
-        {
-            "name": "improvement_opportunities",
-            "type": "array",
-            "required": true,
-            "description": "Improvement opportunities"
-        },
-        {
-            "name": "reporting_approach",
-            "type": "text",
-            "required": true,
-            "description": "Evaluation reporting approach"
-        },
-        {
-            "name": "report_schedule",
-            "type": "array",
-            "required": true,
-            "description": "Report schedule"
-        },
-        {
-            "name": "key_findings",
-            "type": "text",
-            "required": true,
-            "description": "Key findings from evaluation"
-        },
-        {
-            "name": "next_steps",
-            "type": "text",
-            "required": true,
-            "description": "Next steps and recommendations"
-        }
+            {
+                    "name": "initiative_name",
+                    "type": "text",
+                    "required": true,
+                    "description": "Name of the solution evaluation initiative"
+            },
+            {
+                    "name": "business_analyst",
+                    "type": "text",
+                    "required": true,
+                    "description": "Name of the lead business analyst"
+            },
+            {
+                    "name": "evaluation_approach",
+                    "type": "text",
+                    "required": true,
+                    "description": "Solution evaluation approach"
+            },
+            {
+                    "name": "evaluation_objectives",
+                    "type": "array",
+                    "required": true,
+                    "description": "Evaluation objectives"
+            },
+            {
+                    "name": "assessment_approach",
+                    "type": "text",
+                    "required": true,
+                    "description": "Solution assessment approach"
+            },
+            {
+                    "name": "assessment_criteria",
+                    "type": "array",
+                    "required": true,
+                    "description": "Assessment criteria"
+            },
+            {
+                    "name": "assessment_methods",
+                    "type": "array",
+                    "required": true,
+                    "description": "Assessment methods"
+            },
+            {
+                    "name": "performance_metrics",
+                    "type": "array",
+                    "required": true,
+                    "description": "Performance metrics"
+            },
+            {
+                    "name": "expected_benefits",
+                    "type": "array",
+                    "required": true,
+                    "description": "Expected benefits and value realization"
+            },
+            {
+                    "name": "improvement_opportunities",
+                    "type": "array",
+                    "required": true,
+                    "description": "Improvement opportunities"
+            },
+            {
+                    "name": "reporting_approach",
+                    "type": "text",
+                    "required": true,
+                    "description": "Evaluation reporting approach"
+            },
+            {
+                    "name": "report_schedule",
+                    "type": "array",
+                    "required": true,
+                    "description": "Report schedule"
+            },
+            {
+                    "name": "key_findings",
+                    "type": "text",
+                    "required": true,
+                    "description": "Key findings from evaluation"
+            },
+            {
+                    "name": "next_steps",
+                    "type": "text",
+                    "required": true,
+                    "description": "Next steps and recommendations"
+            }
     ]',
     true,
-    (SELECT id FROM users WHERE email = 'admin@adpa.com' LIMIT 1)
-);
+    (SELECT id FROM users WHERE email = 'admin@adpa.com' LIMIT 1)
+WHERE NOT EXISTS (SELECT 1 FROM templates WHERE name = 'Solution Evaluation Plan');
 
 -- ============================================================================
 -- BABOK MIGRATION COMPLETE

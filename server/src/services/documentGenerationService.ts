@@ -42,6 +42,16 @@ export interface TemplateContext {
     order: number
     prompt_guidance?: string
   }>
+  content?: Record<string, any> | string | null
+  variables?: Array<{
+    name: string
+    type?: string
+    required?: boolean
+    default?: any
+    description?: string
+    options?: string[]
+  }> | null
+  prompt_build_up?: Record<string, any> | null
 }
 
 interface LLMPromptSnapshot {
@@ -175,11 +185,11 @@ class DocumentGenerationService {
 
   /**
    * Enforces a hard wall-clock ceiling on a single LLM call so a hung provider request
-   * can't stall the whole generation job indefinitely. Default 90s, overridable via
+   * can't stall the whole generation job indefinitely. Default 180s, overridable via
    * DOC_GEN_LLM_CALL_TIMEOUT_MS.
    */
   private async withTimeout<T>(promise: Promise<T>, label: string): Promise<T> {
-    const timeoutMs = Number(process.env.DOC_GEN_LLM_CALL_TIMEOUT_MS) || 90000
+    const timeoutMs = Number(process.env.DOC_GEN_LLM_CALL_TIMEOUT_MS) || 180000
     return Promise.race([
       promise,
       new Promise<never>((_, reject) =>
@@ -415,18 +425,120 @@ class DocumentGenerationService {
 
   private getTemplateParagraphs(template: TemplateContext | null) {
     const paragraphs = template?.template_paragraphs
-    if (!Array.isArray(paragraphs)) {
-      if (paragraphs !== undefined && paragraphs !== null) {
-        logger.warn('Ignoring non-array template_paragraphs during document generation', {
-          templateId: template?.id,
-          templateName: template?.name,
-          valueType: typeof paragraphs,
-        })
-      }
+    if (Array.isArray(paragraphs) && paragraphs.length > 0) {
+      return paragraphs
+    }
+
+    if (paragraphs !== undefined && paragraphs !== null && !Array.isArray(paragraphs)) {
+      logger.warn('Ignoring non-array template_paragraphs during document generation', {
+        templateId: template?.id,
+        templateName: template?.name,
+        valueType: typeof paragraphs,
+      })
+    }
+
+    const content = template?.content
+    if (!content) {
       return []
     }
 
-    return paragraphs
+    // Case 2a: derive sections generically from content.sections array
+    if (typeof content === 'object' && Array.isArray(content.sections) && content.sections.length > 0) {
+      const validSections = content.sections
+        .map((sec: any, originalIndex: number) => ({ sec, originalIndex }))
+        .filter(({ sec }) => sec && typeof sec.title === 'string' && sec.title.trim().length > 0)
+
+      if (validSections.length > 0) {
+        validSections.sort((a, b) => {
+          const aHasOrder = typeof a.sec.order === 'number' && Number.isFinite(a.sec.order)
+          const bHasOrder = typeof b.sec.order === 'number' && Number.isFinite(b.sec.order)
+          if (aHasOrder && bHasOrder) return a.sec.order - b.sec.order
+          if (aHasOrder) return -1
+          if (bHasOrder) return 1
+          return a.originalIndex - b.originalIndex
+        })
+
+        return validSections.map(({ sec }, idx) => {
+          const sectionName = String(sec.title).trim()
+          const description =
+            typeof sec.description === 'string' && sec.description.trim()
+              ? sec.description.trim()
+              : `Follow the template blueprint for "${sectionName}".`
+          const promptGuidance =
+            typeof sec.content === 'string' && sec.content.trim()
+              ? `Template blueprint to follow and populate with real project data (preserve any YAML/code/table structure verbatim):\n${sec.content.trim()}`
+              : undefined
+
+          return {
+            section_name: sectionName,
+            section_type: 'paragraph',
+            description,
+            required: sec.required !== false,
+            order: typeof sec.order === 'number' && Number.isFinite(sec.order) ? sec.order : idx + 1,
+            ...(promptGuidance ? { prompt_guidance: promptGuidance } : {}),
+          }
+        })
+      }
+    }
+
+    // Case 2b: derive sections generically from markdown/template string headings
+    const rawMarkdown =
+      typeof content === 'string'
+        ? content
+        : typeof content.markdown === 'string'
+          ? content.markdown
+          : typeof content.template === 'string'
+            ? content.template
+            : null
+
+    if (rawMarkdown && rawMarkdown.trim().length > 0) {
+      let headingRegex = /^##\s+(.+)$/gm
+      let matches = Array.from(rawMarkdown.matchAll(headingRegex))
+      let headingLevel = 2
+
+      if (matches.length === 0) {
+        headingRegex = /^###\s+(.+)$/gm
+        matches = Array.from(rawMarkdown.matchAll(headingRegex))
+        headingLevel = 3
+      }
+
+      if (matches.length > 0) {
+        const stopPattern = headingLevel === 2 ? /^#{1,2}\s+/ : /^#{1,3}\s+/
+        return matches
+          .map((match, idx) => {
+            const headingText = (match[1] || '').trim()
+            const startIdx = (match.index ?? 0) + match[0].length
+            const nextMatch = matches[idx + 1]
+            let endIdx = nextMatch?.index ?? rawMarkdown.length
+
+            // Stop at any heading of the same or higher level before the next match
+            const remainder = rawMarkdown.slice(startIdx, endIdx)
+            const lines = remainder.split(/\r?\n/)
+            const bodyLines: string[] = []
+            for (const line of lines) {
+              if (stopPattern.test(line)) break
+              bodyLines.push(line)
+            }
+            const bodyText = bodyLines.join('\n').trim()
+
+            return {
+              section_name: headingText,
+              section_type: 'paragraph',
+              description: `Section defined by template heading "${headingText}".`,
+              required: true,
+              order: idx + 1,
+              ...(bodyText
+                ? {
+                    prompt_guidance: `Template blueprint to follow and populate with real project data:\n${bodyText}`,
+                  }
+                : {}),
+            }
+          })
+          .filter((section) => section.section_name.length > 0)
+      }
+    }
+
+    return []
   }
 
   private closeUnclosedBlocks(sectionMarkdown: string): string {
@@ -684,17 +796,26 @@ class DocumentGenerationService {
             }],
           })
         }
-        generationPlan = await this.planDocumentStructure({
-          jobId: request.jobId,
-          userPrompt: request.userPrompt,
-          project,
-          template,
-          provider: request.provider,
-          model: request.model,
-          projectId: request.projectId,
-          userId: request.userId,
-          templateId: request.templateId,
-        })
+        if (request.generation_metadata?.singlePrompt || process.env.SINGLE_PROMPT_GENERATION === 'true') {
+          generationPlan = {
+            sections: [{
+              title: request.name || template?.name || 'Document',
+              description: request.userPrompt || '',
+            }],
+          } as any
+        } else {
+          generationPlan = await this.planDocumentStructure({
+            jobId: request.jobId,
+            userPrompt: request.userPrompt,
+            project,
+            template,
+            provider: request.provider,
+            model: request.model,
+            projectId: request.projectId,
+            userId: request.userId,
+            templateId: request.templateId,
+          })
+        }
       }
 
       if (!generationPlan || !generationPlan.sections || generationPlan.sections.length === 0) {
@@ -1442,6 +1563,23 @@ Based on the type of error encountered, please follow these steps to resolve the
       plannerPrompt += `### Template Guidance:\n${params.template.system_prompt}\n\n`
     }
 
+    if (Array.isArray(params.template?.variables) && params.template.variables.length > 0) {
+      plannerPrompt += `### Template Variables (Populate from Project Context):\n`
+      plannerPrompt += `Populate each variable below from real project context (or its declared default if unavailable). Never leave raw \`{{variable}}\` tokens in the output.\n\n`
+      params.template.variables.forEach((variable) => {
+        if (!variable?.name) return
+        const flags: string[] = []
+        if (variable.type) flags.push(variable.type)
+        flags.push(variable.required ? 'required' : 'optional')
+        if (variable.default !== undefined && variable.default !== null && variable.default !== '') {
+          flags.push(`default: ${JSON.stringify(variable.default)}`)
+        }
+        const desc = variable.description ? ` — ${variable.description}` : ''
+        plannerPrompt += `- \`${variable.name}\` (${flags.join(', ')})${desc}\n`
+      })
+      plannerPrompt += `\n`
+    }
+
     const templateParagraphs = this.getTemplateParagraphs(params.template)
 
     if (templateParagraphs.length > 0) {
@@ -1626,7 +1764,7 @@ Based on the type of error encountered, please follow these steps to resolve the
     }
 
     // ─── Signal-Based Context Injection ──────────────────────────────────────
-    const needsText = (params.task.informational_needs + ' ' + params.task.heading).toLowerCase()
+    const needsText = ((params.task.informational_needs || '') + ' ' + (params.task.heading || '')).toLowerCase()
 
     const signals = {
       budget:       /budget|cost|financ|spend|fund|estimate|procure|capex|opex/i.test(needsText),
@@ -1719,7 +1857,7 @@ Based on the type of error encountered, please follow these steps to resolve the
 
     // ─── Reference Materials (Relevance-Scored) ───────────────────────────────
     if (params.contextItems && params.contextItems.length > 0) {
-      const needsWords = params.task.informational_needs.toLowerCase().split(/\W+/).filter((w: string) => w.length > 3)
+      const needsWords = (params.task.informational_needs || '').toLowerCase().split(/\W+/).filter((w: string) => w.length > 3)
 
       const scored = params.contextItems
         .map((item: any) => {
@@ -1959,7 +2097,7 @@ Based on the type of error encountered, please follow these steps to resolve the
   private async getTemplate(templateId: string): Promise<TemplateContext | null> {
     try {
       const result = await pool.query(
-        `SELECT id, name, framework, category, system_prompt, template_paragraphs
+        `SELECT id, name, framework, category, system_prompt, template_paragraphs, content, variables, prompt_build_up
          FROM templates
          WHERE id = $1 AND deleted_at IS NULL`,
         [templateId]
