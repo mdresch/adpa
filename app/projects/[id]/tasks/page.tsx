@@ -1,10 +1,21 @@
 "use client"
 
 import { useState, useEffect } from "react"
+import Link from "next/link"
 import { useParams } from "next/navigation"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Alert, AlertDescription } from "@/components/ui/alert"
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog"
 import { Skeleton } from "@/components/ui/skeleton"
 import { TaskMetrics } from "@/components/project/TaskMetrics"
 import { TaskFilters } from "@/components/project/TaskFilters"
@@ -14,9 +25,11 @@ import { KanbanBoardView } from "@/components/project/KanbanBoardView"
 import { TaskGanttViewNew as TaskGanttView } from "@/components/project/TaskGanttViewNew"
 import { TaskDetailsModal } from "@/components/project/TaskDetailsModal"
 import { ResourceAssignmentDialog } from "@/components/project/ResourceAssignmentDialog"
-import { useTasks, useTaskMutations } from "@/hooks/use-tasks"
+import { TaskFormModal } from "@/components/project/TaskFormModal"
+import { LogHoursDialog } from "@/components/project/LogHoursDialog"
+import { useTasks, useTaskMutations, type Task } from "@/hooks/use-tasks"
 import { useTaskFilters } from "@/hooks/use-task-filters"
-import { Download, Plus, RefreshCw, AlertCircle, LayoutGrid, Table2, Columns, Calendar } from "lucide-react"
+import { ArrowLeft, Download, Plus, RefreshCw, AlertCircle, LayoutGrid, Table2, Columns, Calendar } from "lucide-react"
 import { toast } from '@/lib/notify'
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
 
@@ -26,12 +39,17 @@ export default function TasksPage() {
 
   const { tasks, loading, error, refetch } = useTasks(projectId)
   const { filters, setFilters, filteredTasks, filterOptions } = useTaskFilters(tasks)
-  const { updateTask } = useTaskMutations(projectId, refetch)
+  const { createTask, updateTask, deleteTask } = useTaskMutations(projectId, refetch)
 
   const [selectedTaskId, setSelectedTaskId] = useState<string | null>(null)
   const [modalOpen, setModalOpen] = useState(false)
   const [assignmentDialogOpen, setAssignmentDialogOpen] = useState(false)
   const [selectedTaskForAssignment, setSelectedTaskForAssignment] = useState<string | null>(null)
+  const [formModalOpen, setFormModalOpen] = useState(false)
+  const [editingTask, setEditingTask] = useState<Task | null>(null)
+  const [logHoursTask, setLogHoursTask] = useState<Task | null>(null)
+  const [deletingTaskId, setDeletingTaskId] = useState<string | null>(null)
+  const [isDeleting, setIsDeleting] = useState(false)
   
   // Load view preference from localStorage, default to 'table'
   const [viewMode, setViewMode] = useState<'table' | 'card' | 'kanban' | 'gantt'>(() => {
@@ -69,8 +87,9 @@ export default function TasksPage() {
   }
 
   const handleEditTask = (taskId: string) => {
-    // TODO: Open edit modal
-    toast.info('Task editing - Coming in Phase 2')
+    const found = tasks.find((t) => t.id === taskId) || null
+    setEditingTask(found)
+    setFormModalOpen(true)
   }
 
   const handleAssignTask = (taskId: string) => {
@@ -79,23 +98,73 @@ export default function TasksPage() {
   }
 
   const handleLogHours = (taskId: string) => {
-    // TODO: Open log hours modal
-    toast.info('Hour logging - Coming in Phase 2')
+    const found = tasks.find((t) => t.id === taskId) || null
+    setLogHoursTask(found)
   }
 
   const handleDeleteTask = async (taskId: string) => {
-    // TODO: Implement delete with confirmation
-    toast.info('Task deletion - Coming in Phase 2')
+    setDeletingTaskId(taskId)
+  }
+
+  const confirmDeleteTask = async () => {
+    if (!deletingTaskId) return
+    try {
+      setIsDeleting(true)
+      await deleteTask(deletingTaskId)
+      toast.success("Task deleted")
+      setDeletingTaskId(null)
+    } catch (error) {
+      console.error("Failed to delete task:", error)
+      toast.error("Failed to delete task")
+    } finally {
+      setIsDeleting(false)
+    }
   }
 
   const handleExport = () => {
-    // TODO: Implement CSV export
-    toast.info('Export functionality - Coming in Phase 3')
+    const escapeCsv = (val: unknown) => {
+      const str = val == null ? "" : String(val)
+      return /[",\n]/.test(str) ? `"${str.replace(/"/g, '""')}"` : str
+    }
+
+    const headers = [
+      "Title",
+      "Status",
+      "Priority",
+      "Assigned To",
+      "Role",
+      "Estimated Hours",
+      "Actual Hours",
+      "Due Date",
+    ]
+
+    const rows = filteredTasks.map((t: any) => [
+      escapeCsv(t.task_name || t.title || ""),
+      escapeCsv(t.status || ""),
+      escapeCsv(t.priority || ""),
+      escapeCsv(t.assigned_to_name || t.assigned_user_name || t.assigned_to || ""),
+      escapeCsv(t.role_name || t.assigned_role || ""),
+      escapeCsv(t.estimated_hours ?? ""),
+      escapeCsv(t.actual_hours ?? ""),
+      escapeCsv((t.planned_end_date || t.due_date || "").toString().slice(0, 10)),
+    ])
+
+    const csv = [headers.join(","), ...rows.map((r) => r.join(","))].join("\n")
+    const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" })
+    const url = URL.createObjectURL(blob)
+    const a = document.createElement("a")
+    a.href = url
+    a.download = `project-${projectId}-tasks.csv`
+    document.body.appendChild(a)
+    a.click()
+    document.body.removeChild(a)
+    URL.revokeObjectURL(url)
+    toast.success(`Exported ${filteredTasks.length} task(s) to CSV`)
   }
 
   const handleCreateTask = () => {
-    // TODO: Open create task modal
-    toast.info('Create task - Coming in Phase 2')
+    setEditingTask(null)
+    setFormModalOpen(true)
   }
 
   if (loading) {
@@ -154,6 +223,16 @@ export default function TasksPage() {
 
   return (
     <div className="space-y-6 p-6">
+      <div>
+        <Link
+          href={`/projects/${projectId}`}
+          className="inline-flex items-center text-xs text-muted-foreground hover:text-foreground transition-colors"
+        >
+          <ArrowLeft className="h-3.5 w-3.5 mr-1" />
+          Back to Project
+        </Link>
+      </div>
+
       {/* Metrics Cards */}
       <TaskMetrics tasks={tasks} />
 
@@ -330,6 +409,65 @@ export default function TasksPage() {
           }}
         />
       )}
+
+      {/* Create / Edit Task Modal */}
+      <TaskFormModal
+        open={formModalOpen}
+        onOpenChange={(open: boolean) => {
+          setFormModalOpen(open)
+          if (!open) setEditingTask(null)
+        }}
+        task={editingTask}
+        onSubmit={async (data) => {
+          if (editingTask) {
+            await updateTask(editingTask.id, data)
+            toast.success("Task updated")
+          } else {
+            await createTask(data)
+            toast.success("Task created")
+          }
+        }}
+      />
+
+      {/* Log Hours Dialog */}
+      <LogHoursDialog
+        open={Boolean(logHoursTask)}
+        onOpenChange={(open: boolean) => {
+          if (!open) setLogHoursTask(null)
+        }}
+        task={logHoursTask}
+        onSubmit={async (taskId, newActualHours) => {
+          await updateTask(taskId, { actual_hours: newActualHours })
+          toast.success("Hours logged")
+        }}
+      />
+
+      {/* Delete Confirmation Dialog */}
+      <AlertDialog
+        open={Boolean(deletingTaskId)}
+        onOpenChange={(open: boolean) => {
+          if (!open && !isDeleting) setDeletingTaskId(null)
+        }}
+      >
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Delete Task</AlertDialogTitle>
+            <AlertDialogDescription>
+              Are you sure you want to delete this task? This action cannot be undone.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={isDeleting}>Cancel</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={confirmDeleteTask}
+              disabled={isDeleting}
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+            >
+              {isDeleting ? "Deleting..." : "Delete"}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   )
 }

@@ -38,7 +38,7 @@ export class MorphicRepository {
             // 2. Create tables if they don't exist
             // Using the schema definitions found in the baseline migration
             const schemaSql = `
-                CREATE TABLE IF NOT EXISTS public."ai_model_config" (
+                CREATE TABLE IF NOT EXISTS public."morphic_ai_model_config" (
                     "id" character varying(191) NOT NULL,
                     "search_mode" character varying(256) NOT NULL,
                     "model_type" character varying(256) NOT NULL,
@@ -48,7 +48,7 @@ export class MorphicRepository {
                     PRIMARY KEY (id)
                 );
 
-                CREATE TABLE IF NOT EXISTS public."ai_models" (
+                CREATE TABLE IF NOT EXISTS public."morphic_ai_models" (
                     "id" character varying(191) NOT NULL,
                     "provider_id" character varying(191) NOT NULL,
                     "name" character varying(256) NOT NULL,
@@ -58,7 +58,7 @@ export class MorphicRepository {
                     PRIMARY KEY (id)
                 );
 
-                CREATE TABLE IF NOT EXISTS public."ai_providers" (
+                CREATE TABLE IF NOT EXISTS public."morphic_ai_providers" (
                     "id" character varying(191) NOT NULL,
                     "name" character varying(256) NOT NULL,
                     "type" character varying(256) DEFAULT 'openai'::character varying NOT NULL,
@@ -125,11 +125,11 @@ export class MorphicRepository {
             await pool.query(schemaSql);
             
             // 3. Seed default providers if empty
-            const providerCount = await pool.query('SELECT count(*) FROM ai_providers');
+            const providerCount = await pool.query('SELECT count(*) FROM morphic_ai_providers');
             if (parseInt(providerCount.rows[0].count) === 0) {
                 this.log.info('Seeding default AI providers...');
                 await pool.query(`
-                    INSERT INTO ai_providers (id, name, type, is_enabled, priority, configuration)
+                    INSERT INTO morphic_ai_providers (id, name, type, is_enabled, priority, configuration)
                     VALUES 
                         ('openai', 'OpenAI', 'openai', 1, 1, '{"models": ["gpt-4o", "gpt-4o-mini"]}'),
                         ('azure', 'Azure OpenAI', 'azure', 1, 2, '{"deployment": "gpt-4o-mini", "apiVersion": "2024-08-01-preview"}'),
@@ -401,7 +401,7 @@ export class MorphicRepository {
     async listAIProviders() {
         try {
             return await this.query(
-                `SELECT * FROM ai_providers ORDER BY priority ASC, name ASC`
+                `SELECT * FROM morphic_ai_providers ORDER BY name ASC`
             );
         } catch (error) {
             this.log.error('Error listing AI providers:', error);
@@ -414,20 +414,18 @@ export class MorphicRepository {
      */
     async upsertAIProvider(provider: any) {
         try {
-            const { id, name, type, baseUrl, apiKey, isEnabled, configuration, priority } = provider;
+            const { id, name, type, baseUrl, apiKey, isEnabled } = provider;
             return await this.query(
-                `INSERT INTO ai_providers (id, name, type, base_url, api_key, is_enabled, configuration, priority, updated_at)
-                 VALUES ($1, $2, $3, $4, $5, $6, $7, $8, NOW())
+                `INSERT INTO morphic_ai_providers (id, name, type, base_url, api_key, is_enabled, updated_at)
+                 VALUES ($1, $2, $3, $4, $5, $6, NOW())
                  ON CONFLICT (id) DO UPDATE SET
                     name = EXCLUDED.name,
                     base_url = EXCLUDED.base_url,
-                    api_key = COALESCE(EXCLUDED.api_key, ai_providers.api_key),
+                    api_key = COALESCE(EXCLUDED.api_key, morphic_ai_providers.api_key),
                     is_enabled = EXCLUDED.is_enabled,
-                    configuration = EXCLUDED.configuration,
-                    priority = EXCLUDED.priority,
                     updated_at = NOW()
                  RETURNING *`,
-                [id, name, type, baseUrl, apiKey || null, isEnabled ? 1 : 0, configuration || {}, priority || 1]
+                [id, name, type || 'openai', baseUrl || null, apiKey || null, isEnabled ? 1 : 0]
             );
         } catch (error) {
             this.log.error('Error upserting AI provider:', error);
@@ -442,8 +440,8 @@ export class MorphicRepository {
         try {
             return await this.query(
                 `SELECT m.*, p.name as provider_name 
-                 FROM ai_models m
-                 JOIN ai_providers p ON m.provider_id = p.id
+                 FROM morphic_ai_models m
+                 JOIN morphic_ai_providers p ON m.provider_id = p.id
                  ORDER BY p.name ASC, m.name ASC`
             );
         } catch (error) {
@@ -459,7 +457,7 @@ export class MorphicRepository {
         try {
             const { id, providerId, name, modelId, isEnabled } = model;
             return await this.query(
-                `INSERT INTO ai_models (id, provider_id, name, model_id, is_enabled)
+                `INSERT INTO morphic_ai_models (id, provider_id, name, model_id, is_enabled)
                  VALUES ($1, $2, $3, $4, $5)
                  ON CONFLICT (id) DO UPDATE SET
                     name = EXCLUDED.name,
@@ -481,9 +479,9 @@ export class MorphicRepository {
         try {
             return await this.query(
                 `SELECT c.*, m.name as model_name, m.model_id as raw_model_id, p.name as provider_name
-                 FROM ai_model_config c
-                 JOIN ai_models m ON c.model_id = m.id
-                 JOIN ai_providers p ON m.provider_id = p.id
+                 FROM morphic_ai_model_config c
+                 JOIN morphic_ai_models m ON c.model_id = m.id
+                 JOIN morphic_ai_providers p ON m.provider_id = p.id
                  ORDER BY c.search_mode, c.priority DESC`
             );
         } catch (error) {
@@ -499,7 +497,7 @@ export class MorphicRepository {
         try {
             const { id, searchMode, modelType, modelId, priority } = config;
             return await this.query(
-                `INSERT INTO ai_model_config (id, search_mode, model_type, model_id, priority)
+                `INSERT INTO morphic_ai_model_config (id, search_mode, model_type, model_id, priority)
                  VALUES ($1, $2, $3, $4, $5)
                  ON CONFLICT (id) DO UPDATE SET
                     search_mode = EXCLUDED.search_mode,
