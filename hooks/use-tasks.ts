@@ -211,6 +211,20 @@ export function useTask(taskId: string | null) {
 export function useTaskMutations(projectId: string, onSuccess?: () => void) {
   const [updating, setUpdating] = useState(false)
 
+  const createTask = async (data: Partial<Task>) => {
+    try {
+      setUpdating(true)
+      const res = await apiClient.post(`/projects/${projectId}/tasks`, data)
+      onSuccess?.()
+      return { success: true, data: res }
+    } catch (error) {
+      console.error('Error creating task:', error)
+      throw error
+    } finally {
+      setUpdating(false)
+    }
+  }
+
   const updateTask = async (taskId: string, data: Partial<Task>) => {
     try {
       setUpdating(true)
@@ -290,6 +304,7 @@ export function useTaskMutations(projectId: string, onSuccess?: () => void) {
   }
 
   return {
+    createTask,
     updateTask,
     assignResource,
     unassignResource,

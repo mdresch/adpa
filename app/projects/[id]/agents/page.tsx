@@ -1,61 +1,79 @@
 "use client";
-import React, { useState, useEffect, use } from 'react';
+
+import React, { useState, useEffect, use, useCallback } from 'react';
+import Link from 'next/link';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Input } from '@/components/ui/input';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { ProjectPhaseRoadmap } from './components/ProjectPhaseRoadmap';
-import { AgentRunMonitor } from '@/app/agent-workspace/components/AgentRunMonitor'; //todo Reusing from global workspace
+import { AgentRunMonitor } from '@/app/agent-workspace/components/AgentRunMonitor';
 import { apiClient } from '@/lib/api';
 import { toast } from '@/lib/notify';
-import { Loader2 } from '@/components/ui/icons-shim';
+import { ArrowLeft, Loader2, Play, RefreshCw } from '@/components/ui/icons-shim';
+import { Bot } from 'lucide-react';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
 
 interface RunHistoryItem {
     id: string;
     status: 'pending' | 'running' | 'completed' | 'failed' | 'stopped';
-    startedAt: string;
+    startedAt?: string;
+    started_at?: string;
+    created_at?: string;
     completedAt?: string;
     durationMs?: number;
+    duration_ms?: number;
 }
 
 export default function ProjectAgentsPage({ params }: { params: Promise<{ id: string }> }) {
     const { id: projectId } = use(params);
     const [isStarting, setIsStarting] = useState(false);
+    const [goal, setGoal] = useState('Execute 10-phase project lifecycle analysis and governance review');
     const [activeRunId, setActiveRunId] = useState<string | null>(null);
     const [runHistory, setRunHistory] = useState<RunHistoryItem[]>([]);
     const [isLoadingHistory, setIsLoadingHistory] = useState(true);
 
-    const fetchRunHistory = async () => {
+    const fetchRunHistory = useCallback(async () => {
         try {
             setIsLoadingHistory(true);
-            // todo: Ensure backend GET /api/agents/project/:id/runs is implemented
             const response = await apiClient.get<{ runs: RunHistoryItem[] }>(`/agents/project/${projectId}/runs`);
-            setRunHistory(response.runs || []);
+            const runs = response.runs || [];
+            setRunHistory(runs);
+
+            // Auto-attach to an in-progress run (or the most recent run) if none is selected
+            setActiveRunId((prev) => {
+                if (prev) return prev;
+                const active = runs.find((r) => r.status === 'running' || r.status === 'pending');
+                return active?.id || runs[0]?.id || null;
+            });
         } catch (error) {
             console.error("Failed to fetch run history:", error);
             toast.error("Failed to load run history.");
         } finally {
             setIsLoadingHistory(false);
         }
-    };
+    }, [projectId]);
 
     useEffect(() => {
         if (projectId) {
             fetchRunHistory();
         }
-    }, [projectId]);
+    }, [projectId, fetchRunHistory]);
 
     const handleStartRun = async () => {
+        if (!goal.trim()) {
+            toast.error("Please enter a goal for the run.");
+            return;
+        }
         try {
             setIsStarting(true);
-
-            // Call the API to start the agent orchestration
-            const response = await apiClient.post<{ runId: string }>(`/agents/project/${projectId}/run`, {});
+            const response = await apiClient.post<{ runId: string }>(`/agents/project/${projectId}/run`, {
+                goal: goal.trim(),
+            });
 
             toast.success("Agent orchestration run started successfully!");
             if (response.runId) {
                 setActiveRunId(response.runId);
-                // Refresh history to show the new run in the table
                 fetchRunHistory();
             }
         } catch (error: unknown) {
@@ -83,72 +101,156 @@ export default function ProjectAgentsPage({ params }: { params: Promise<{ id: st
     };
 
     return (
-        <div className="space-y-6">
-            <div className="flex items-center justify-between">
-                <h1 className="text-2xl font-bold">Agent Orchestration</h1>
-                <Button onClick={handleStartRun} disabled={isStarting}>
-                    {isStarting && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}
-                    {isStarting ? "Starting..." : "Start New Run"}
-                </Button>
+        <div className="container mx-auto max-w-7xl px-4 py-6 space-y-6">
+            {/* Header */}
+            <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between border-b pb-4">
+                <div className="space-y-1">
+                    <Link
+                        href={`/projects/${projectId}`}
+                        className="inline-flex items-center text-xs text-muted-foreground hover:text-foreground transition-colors"
+                    >
+                        <ArrowLeft className="h-3.5 w-3.5 mr-1" />
+                        Back to Project
+                    </Link>
+                    <div className="flex items-center gap-2.5">
+                        <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary/10 text-primary">
+                            <Bot className="h-5 w-5" />
+                        </div>
+                        <div>
+                            <h1 className="text-2xl font-bold tracking-tight">Agent Orchestration</h1>
+                            <p className="text-sm text-muted-foreground">
+                                Run, monitor, and inspect 10-phase autonomous project lifecycle executions.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-2">
+                    <Input
+                        value={goal}
+                        onChange={(e) => setGoal(e.target.value)}
+                        placeholder="Enter goal for the orchestration run..."
+                        className="w-64 sm:w-80"
+                        disabled={isStarting}
+                    />
+                    <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={fetchRunHistory}
+                        disabled={isLoadingHistory}
+                    >
+                        <RefreshCw className={`h-4 w-4 mr-2 ${isLoadingHistory ? 'animate-spin' : ''}`} />
+                        Refresh
+                    </Button>
+                    <Button onClick={handleStartRun} disabled={isStarting || !goal.trim()}>
+                        {isStarting ? (
+                            <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                        ) : (
+                            <Play className="h-4 w-4 mr-2" />
+                        )}
+                        {isStarting ? "Starting..." : "Start New Run"}
+                    </Button>
+                </div>
             </div>
 
+            {/* 10-Phase Roadmap */}
             <Card>
                 <CardHeader>
                     <CardTitle>10-Phase Project Lifecycle</CardTitle>
+                    <CardDescription>
+                        Progress across each governance and delivery phase for the selected orchestration run.
+                    </CardDescription>
                 </CardHeader>
                 <CardContent>
                     <ProjectPhaseRoadmap projectId={projectId} activeRunId={activeRunId} />
                 </CardContent>
             </Card>
 
-            <Card>
-                <CardHeader>
-                    <CardTitle>Active Run Monitor</CardTitle>
-                </CardHeader>
-                <CardContent>
-                    <AgentRunMonitor runId={activeRunId} />
-                </CardContent>
-            </Card>
+            {/* Monitor + History */}
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <Card className="lg:col-span-2">
+                    <CardHeader>
+                        <CardTitle>Active Run Monitor</CardTitle>
+                        <CardDescription>
+                            {activeRunId
+                                ? `Live telemetry and step output for run ${activeRunId.substring(0, 8)}...`
+                                : "Start a new run or select a run from history to inspect its execution."}
+                        </CardDescription>
+                    </CardHeader>
+                    <CardContent>
+                        <AgentRunMonitor runId={activeRunId} />
+                    </CardContent>
+                </Card>
 
-            <Card>
-                <CardHeader>
-                    <CardTitle>Run History</CardTitle>
-                </CardHeader>
-                <CardContent>
-                    {isLoadingHistory ? (
-                        <div className="flex justify-center py-8">
-                            <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
-                        </div>
-                    ) : runHistory.length === 0 ? (
-                        <p className="text-sm text-muted-foreground text-center py-8">No past runs found for this project.</p>
-                    ) : (
-                        <Table>
-                            <TableHeader>
-                                <TableRow>
-                                    <TableHead>Run ID</TableHead>
-                                    <TableHead>Status</TableHead>
-                                    <TableHead>Started</TableHead>
-                                    <TableHead>Duration</TableHead>
-                                </TableRow>
-                            </TableHeader>
-                            <TableBody>
-                                {runHistory.map((run) => (
-                                    <TableRow key={run.id}>
-                                        <TableCell className="font-mono text-xs">{run.id.substring(0, 8)}...</TableCell>
-                                        <TableCell>
-                                            <Badge variant={getStatusBadgeVariant(run.status)} className="capitalize">
-                                                {run.status}
-                                            </Badge>
-                                        </TableCell>
-                                        <TableCell>{new Date(run.startedAt).toLocaleString()}</TableCell>
-                                        <TableCell>{run.durationMs ? `${(run.durationMs / 1000).toFixed(1)}s` : '-'}</TableCell>
-                                    </TableRow>
-                                ))}
-                            </TableBody>
-                        </Table>
-                    )}
-                </CardContent>
-            </Card>
+                <Card className="lg:col-span-1">
+                    <CardHeader>
+                        <CardTitle>Run History</CardTitle>
+                        <CardDescription>
+                            Click any run to inspect its roadmap and logs.
+                        </CardDescription>
+                    </CardHeader>
+                    <CardContent>
+                        {isLoadingHistory ? (
+                            <div className="flex justify-center py-8">
+                                <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
+                            </div>
+                        ) : runHistory.length === 0 ? (
+                            <p className="text-sm text-muted-foreground text-center py-8">
+                                No past runs found for this project.
+                            </p>
+                        ) : (
+                            <div className="overflow-x-auto">
+                                <Table>
+                                    <TableHeader>
+                                        <TableRow>
+                                            <TableHead>Run</TableHead>
+                                            <TableHead>Status</TableHead>
+                                            <TableHead>Started</TableHead>
+                                            <TableHead className="text-right">Duration</TableHead>
+                                        </TableRow>
+                                    </TableHeader>
+                                    <TableBody>
+                                        {runHistory.map((run) => {
+                                            const isSelected = run.id === activeRunId;
+                                            return (
+                                                <TableRow
+                                                    key={run.id}
+                                                    onClick={() => setActiveRunId(run.id)}
+                                                    className={`cursor-pointer transition-colors ${
+                                                        isSelected ? 'bg-muted/70' : 'hover:bg-muted/40'
+                                                    }`}
+                                                >
+                                                    <TableCell className="font-mono text-xs">
+                                                        {run.id.substring(0, 8)}
+                                                    </TableCell>
+                                                    <TableCell>
+                                                        <Badge variant={getStatusBadgeVariant(run.status)} className="capitalize">
+                                                            {run.status}
+                                                        </Badge>
+                                                    </TableCell>
+                                                    <TableCell className="text-xs text-muted-foreground whitespace-nowrap">
+                                                        {(() => {
+                                                            const ts = run.startedAt || run.started_at || run.created_at;
+                                                            if (!ts) return '-';
+                                                            const d = new Date(ts);
+                                                            return Number.isNaN(d.getTime()) ? '-' : d.toLocaleString();
+                                                        })()}
+                                                    </TableCell>
+                                                    <TableCell className="text-right text-xs tabular-nums">
+                                                        {(run.durationMs ?? run.duration_ms)
+                                                            ? `${((run.durationMs ?? run.duration_ms)! / 1000).toFixed(1)}s`
+                                                            : '-'}
+                                                    </TableCell>
+                                                </TableRow>
+                                            );
+                                        })}
+                                    </TableBody>
+                                </Table>
+                            </div>
+                        )}
+                    </CardContent>
+                </Card>
+            </div>
         </div>
     );
 }

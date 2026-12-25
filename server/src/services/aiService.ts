@@ -2115,6 +2115,60 @@ class AIService {
           }
         }
 
+        // FALLBACK: Try direct OpenRouter (OpenAI-compatible API)
+        if (providerType === 'openrouter') {
+          logger.info('🔄 [AI-SERVICE] Falling back to direct OpenRouter...')
+
+          const directApiKey = providerResult.rows[0].configuration?.apiKey
+            || this.decryptApiKey(providerResult.rows[0].api_key_encrypted)
+          if (!directApiKey) {
+            throw new Error('Direct OpenRouter API key not found in provider configuration or database')
+          }
+
+          const openrouter = createOpenAI({
+            apiKey: directApiKey,
+            baseURL: providerResult.rows[0].configuration?.baseURL || 'https://openrouter.ai/api/v1',
+            headers: {
+              'HTTP-Referer': process.env.OPENROUTER_SITE_URL || 'http://localhost:3005',
+              'X-Title': process.env.OPENROUTER_SITE_NAME || 'ADPA',
+            },
+          })
+
+          const modelName = (request.model && request.model.includes('/'))
+            ? request.model
+            : (providerResult.rows[0].configuration?.defaultModel || 'nvidia/nemotron-3.5-super-vl:free')
+
+          const openrouterResult = await tracedGenerateText({
+            model: openrouter(modelName),
+            messages: messages as any,
+            temperature: request.temperature,
+            maxTokens: request.max_tokens || 2000,
+            experimental_telemetry: {
+              isEnabled: isTracingEnabled(),
+              functionId: 'ai-openrouter-fallback',
+              metadata: this.buildTelemetryMetadata(request, {
+                provider: 'openrouter',
+                model: modelName,
+                callPath: 'fallback-openrouter-direct',
+                templateName: resolvedTemplateName,
+              })
+            }
+          })
+
+          const { inputTokens, outputTokens, totalTokens } = this.normalizeUsage(openrouterResult.usage)
+
+          return {
+            content: openrouterResult.text,
+            provider: request.provider,
+            model: modelName,
+            usage: {
+              prompt_tokens: inputTokens,
+              completion_tokens: outputTokens,
+              total_tokens: totalTokens,
+            },
+          }
+        }
+
         // FALLBACK: Try direct Groq (OpenAI-compatible API)
         if (providerType === 'groq') {
           logger.info('🔄 [AI-SERVICE] Falling back to direct Groq...')

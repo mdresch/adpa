@@ -260,6 +260,12 @@ export async function createChatStreamResponse(
                                     })
                                 }
                             }
+                            if (!Array.isArray(msg.parts)) {
+                                return {
+                                    ...msg,
+                                    parts: msg.content ? [{ type: 'text', text: String(msg.content) }] : []
+                                }
+                            }
                             return msg
                         })
 

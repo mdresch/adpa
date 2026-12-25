@@ -615,7 +615,7 @@ export class DocumentRepository {
   async getSummaries(documentId: string, client?: PoolClient): Promise<QueryResult<any>> {
     const db = client || this.db;
     return db.query(
-      "SELECT * FROM document_summaries WHERE document_id = $1 ORDER BY level ASC",
+      "SELECT * FROM document_summaries WHERE document_id = $1 ORDER BY compression_level ASC",
       [documentId]
     );
   }
