@@ -367,9 +367,6 @@ importers:
       '@types/node-schedule':
         specifier: ^2.1.8
         version: 2.1.8
-      '@types/nodemailer':
-        specifier: ^7.0.9
-        version: 7.0.9
       '@types/pg':
         specifier: ^8.15.4
         version: 8.15.6
@@ -1221,9 +1218,6 @@ importers:
       '@types/node-schedule':
         specifier: ^2.1.8
         version: 2.1.8
-      '@types/nodemailer':
-        specifier: ^7.0.4
-        version: 7.0.9
       '@types/pg':
         specifier: ^8.10.9
         version: 8.15.6
@@ -6363,9 +6357,6 @@ packages:
 
   '@types/node@25.9.5':
     resolution: {integrity: sha512-OScDchr2fwuUmWdf4kZ9h7PcJiYDVInhJizG/biAq3cAvqwYktuy/TYGGdZNMtNTFUP7rnb0NU4TUdm82kt4Rg==}
-
-  '@types/nodemailer@7.0.9':
-    resolution: {integrity: sha512-vI8oF1M+8JvQhsId0Pc38BdUP2evenIIys7c7p+9OZXSPOH5c1dyINP1jT8xQ2xPuBUXmIC87s+91IZMDjH8Ow==}
 
   '@types/oracledb@6.5.2':
     resolution: {integrity: sha512-kK1eBS/Adeyis+3OlBDMeQQuasIDLUYXsi2T15ccNJ0iyUpQ4xDF7svFu3+bGVrI0CMBUclPciz+lsQR3JX3TQ==}
@@ -19915,10 +19906,6 @@ snapshots:
     dependencies:
       undici-types: 7.24.6
 
-  '@types/nodemailer@7.0.9':
-    dependencies:
-      '@types/node': 25.5.0
-
   '@types/oracledb@6.5.2':
     dependencies:
       '@types/node': 25.9.4
@@ -24362,7 +24349,7 @@ snapshots:
       jest-message-util: 30.4.1
       jest-util: 30.4.1
       pretty-format: 30.4.1
-      semver: 7.8.5
+      semver: 7.8.6
       synckit: 0.11.13
     transitivePeerDependencies:
       - supports-color
@@ -27310,8 +27297,7 @@ snapshots:
 
   semver@7.8.5: {}
 
-  semver@7.8.6:
-    optional: true
+  semver@7.8.6: {}
 
   send@0.19.2:
     dependencies:
