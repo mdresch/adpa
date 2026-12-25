@@ -2,16 +2,28 @@ name: ADPA Feature Validation
 
 on:
   push:
-    branches: [main, develop]
+    branches: [main, develop, adpa-project-charter]
     paths:
       - 'server/**'
+      - '__tests__/**'
+      - 'lib/**'
+      - 'types/**'
+      - 'package.json'
+      - 'pnpm-lock.yaml'
+      - 'pnpm-workspace.yaml'
       - '.agents/skills/**'
       - 'docs/superpowers/**'
       - '.github/workflows/adpa-feature-validation.yml'
   pull_request:
-    branches: [main, develop]
+    branches: [main, develop, adpa-project-charter]
     paths:
       - 'server/**'
+      - '__tests__/**'
+      - 'lib/**'
+      - 'types/**'
+      - 'package.json'
+      - 'pnpm-lock.yaml'
+      - 'pnpm-workspace.yaml'
       - '.agents/skills/**'
       - 'docs/superpowers/**'
       - '.github/workflows/adpa-feature-validation.yml'
