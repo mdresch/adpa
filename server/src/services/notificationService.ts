@@ -11,7 +11,7 @@
 
 import { pool } from '../database/connection'
 import { logger, asyncLocalStorage } from '../utils/logger'
-import nodemailer from 'nodemailer'
+import nodemailer, { type Transporter } from 'nodemailer'
 
 interface EmailRecipient {
   email: string
@@ -60,7 +60,7 @@ export interface NotificationPayload {
 }
 
 class NotificationService {
-  private transporter: nodemailer.Transporter | null = null
+  private transporter: Transporter | null = null
   private enabled: boolean = false
 
   constructor() {
