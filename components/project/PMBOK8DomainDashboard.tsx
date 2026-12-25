@@ -163,36 +163,36 @@ export function PMBOK8DomainDashboard({ projectId }: PMBOK8DomainDashboardProps)
   ] : []
 
   // Prepare domain coverage data
-  const coverageData = extractionResults ? [
+  const coverageData = (extractionResults?.pmbok8DomainCounts && extractionResults?.domainCoverage) ? [
     {
       name: "Team",
-      value: extractionResults.pmbok8DomainCounts.team,
+      value: extractionResults.pmbok8DomainCounts?.team ?? 0,
       color: DOMAIN_COLORS.team,
-      covered: extractionResults.domainCoverage.team
+      covered: extractionResults.domainCoverage?.team ?? false
     },
     {
       name: "Dev Approach",
-      value: extractionResults.pmbok8DomainCounts.developmentApproach,
+      value: extractionResults.pmbok8DomainCounts?.developmentApproach ?? 0,
       color: DOMAIN_COLORS.developmentApproach,
-      covered: extractionResults.domainCoverage.developmentApproach
+      covered: extractionResults.domainCoverage?.developmentApproach ?? false
     },
     {
       name: "Project Work",
-      value: extractionResults.pmbok8DomainCounts.projectWork,
+      value: extractionResults.pmbok8DomainCounts?.projectWork ?? 0,
       color: DOMAIN_COLORS.projectWork,
-      covered: extractionResults.domainCoverage.projectWork
+      covered: extractionResults.domainCoverage?.projectWork ?? false
     },
     {
       name: "Measurement",
-      value: extractionResults.pmbok8DomainCounts.measurement,
+      value: extractionResults.pmbok8DomainCounts?.measurement ?? 0,
       color: DOMAIN_COLORS.measurement,
-      covered: extractionResults.domainCoverage.measurement
+      covered: extractionResults.domainCoverage?.measurement ?? false
     },
     {
       name: "Uncertainty",
-      value: extractionResults.pmbok8DomainCounts.uncertainty,
+      value: extractionResults.pmbok8DomainCounts?.uncertainty ?? 0,
       color: DOMAIN_COLORS.uncertainty,
-      covered: extractionResults.domainCoverage.uncertainty
+      covered: extractionResults.domainCoverage?.uncertainty ?? false
     }
   ] : []
 
@@ -279,7 +279,7 @@ export function PMBOK8DomainDashboard({ projectId }: PMBOK8DomainDashboardProps)
     }
     
     // Measurement insights
-    if (analytics.domains.measurement.evm.avg_cpi && analytics.domains.measurement.evm.avg_cpi < 0.9) {
+    if (analytics.domains.measurement?.evm?.avg_cpi && analytics.domains.measurement.evm.avg_cpi < 0.9) {
       insights.push({
         type: 'warning',
         domain: 'Measurement',
@@ -287,7 +287,7 @@ export function PMBOK8DomainDashboard({ projectId }: PMBOK8DomainDashboardProps)
         icon: TrendingUp,
         priority: 'high'
       })
-    } else if (analytics.domains.measurement.evm.avg_cpi && analytics.domains.measurement.evm.avg_cpi > 1.1) {
+    } else if (analytics.domains.measurement?.evm?.avg_cpi && analytics.domains.measurement.evm.avg_cpi > 1.1) {
       insights.push({
         type: 'info',
         domain: 'Measurement',
@@ -297,7 +297,7 @@ export function PMBOK8DomainDashboard({ projectId }: PMBOK8DomainDashboardProps)
       })
     }
     
-    if (analytics.domains.measurement.evm.avg_spi && analytics.domains.measurement.evm.avg_spi < 0.9) {
+    if (analytics.domains.measurement?.evm?.avg_spi && analytics.domains.measurement.evm.avg_spi < 0.9) {
       insights.push({
         type: 'warning',
         domain: 'Measurement',
