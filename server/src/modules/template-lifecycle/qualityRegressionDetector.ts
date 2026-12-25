@@ -119,14 +119,17 @@ class QualityRegressionDetector {
    */
   private async getBaselineQuality(templateId: string): Promise<number | null> {
     const result = await pool.query(
-      `SELECT AVG(qa.overall_score) as avg_score
-       FROM quality_audits qa
-       JOIN documents d ON qa.document_id = d.id
-       WHERE d.template_id = $1
-       AND COALESCE(qa.audit_performed, true) = true
-       AND qa.overall_score IS NOT NULL
-       ORDER BY qa.audited_at ASC
-       LIMIT 10`,
+      `SELECT AVG(sub.overall_score) as avg_score
+       FROM (
+         SELECT qa.overall_score
+         FROM quality_audits qa
+         JOIN documents d ON qa.document_id = d.id
+         WHERE d.template_id = $1
+         AND COALESCE(qa.audit_performed, true) = true
+         AND qa.overall_score IS NOT NULL
+         ORDER BY qa.audited_at ASC
+         LIMIT 10
+       ) sub`,
       [templateId]
     )
 

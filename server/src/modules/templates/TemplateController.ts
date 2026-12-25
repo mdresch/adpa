@@ -6,10 +6,105 @@ import { cache } from '../../utils/redis';
 import { childLogger } from '../../utils/logger';
 import { trackActivity } from '../../middleware/analyticsMiddleware';
 import TemplateAnalyticsService from '../../services/templateAnalyticsService';
+import { templateAuditService } from '../../services/templateAuditService';
+
+interface TemplateAccessContext {
+  userId: string | undefined;
+  isSuperAdmin: boolean;
+  isAdmin: boolean;
+  userCompanyId: string | null;
+}
+
+const AUDITABLE_CORE_FIELDS = [
+  'name',
+  'description',
+  'framework',
+  'category',
+  'content',
+  'variables',
+  'system_prompt',
+  'template_paragraphs',
+  'gkg_context_strategy',
+  'context_injection_config',
+  'prompt_build_up',
+];
 
 export class TemplateController {
   private repository = new TemplateRepository(pool);
   private logger = childLogger({ component: 'TemplateController' });
+
+  private async resolveAccessContext(user: any): Promise<TemplateAccessContext> {
+    const role = user?.role?.toLowerCase();
+    const isSuperAdmin = role === 'super_admin';
+    const isAdmin = role === 'admin' || isSuperAdmin;
+    const userId = user?.id;
+
+    let userCompanyId: string | null = null;
+    if (userId && !isSuperAdmin) {
+      const userResult = await pool.query("SELECT company_id FROM users WHERE id = $1", [userId]);
+      userCompanyId = userResult.rows[0]?.company_id || null;
+    }
+
+    return { userId, isSuperAdmin, isAdmin, userCompanyId };
+  }
+
+  private canReadTemplate(template: any, ctx: TemplateAccessContext): boolean {
+    if (ctx.isSuperAdmin) return true;
+    if (template.template_scope === 'standard') return true;
+    if (template.template_scope === 'company') {
+      return Boolean(ctx.userCompanyId && template.company_id === ctx.userCompanyId);
+    }
+    return template.is_public === true || template.created_by === ctx.userId;
+  }
+
+  private canMutateTemplate(template: any, ctx: TemplateAccessContext): boolean {
+    if (template.is_read_only === true || template.template_scope === 'standard') {
+      return ctx.isSuperAdmin;
+    }
+    if (template.template_scope === 'company') {
+      return (
+        ctx.isSuperAdmin ||
+        (ctx.isAdmin && Boolean(ctx.userCompanyId && template.company_id === ctx.userCompanyId)) ||
+        template.created_by === ctx.userId
+      );
+    }
+    return ctx.isAdmin || template.created_by === ctx.userId;
+  }
+
+  private normalizeCachedTemplate(cached: unknown): any | null {
+    if (!cached) return null;
+    if (typeof cached === 'string') {
+      try {
+        return JSON.parse(cached);
+      } catch {
+        return null;
+      }
+    }
+    return cached;
+  }
+
+  private scheduleLifecycleAudit(template: any, isCreate: boolean): void {
+    setImmediate(async () => {
+      try {
+        let version = 1;
+        if (!isCreate) {
+          const versionResult = await pool.query(
+            "SELECT COUNT(*) FROM template_audits WHERE template_id = $1",
+            [template.id]
+          );
+          version = Number(versionResult.rows[0]?.count || 0) + 1;
+        }
+        const auditId = await templateAuditService.createPendingAudit(template.id, 'lifecycle', version);
+        await templateAuditService.runAudit(auditId, template);
+      } catch (err) {
+        this.logger.error('[TEMPLATE-AUDIT] Background lifecycle hook failed', {
+          templateId: template.id,
+          isCreate,
+          error: err instanceof Error ? err.message : String(err),
+        });
+      }
+    });
+  }
 
   getAll = async (req: Request, res: Response, next: NextFunction) => {
     try {
@@ -17,19 +112,13 @@ export class TemplateController {
       const offset = (Number(page) - 1) * Number(limit);
 
       const user = (req as any).user;
-      const isSuperAdmin = user?.role?.toLowerCase() === 'super_admin';
-      
-      let userCompanyId: string | null = null;
-      if (user?.id && !isSuperAdmin) {
-        const userResult = await pool.query("SELECT company_id FROM users WHERE id = $1", [user.id]);
-        userCompanyId = userResult.rows[0]?.company_id || null;
-      }
+      const ctx = await this.resolveAccessContext(user);
 
       const filters = { framework, category, search, is_public, template_scope, limit, offset };
-      
+
       const [templates, total] = await Promise.all([
-        this.repository.findTemplates(filters, isSuperAdmin, userCompanyId, user?.id),
-        this.repository.countTemplates(filters, isSuperAdmin, userCompanyId, user?.id)
+        this.repository.findTemplates(filters, ctx.isSuperAdmin, ctx.userCompanyId, user?.id),
+        this.repository.countTemplates(filters, ctx.isSuperAdmin, ctx.userCompanyId, user?.id)
       ]);
 
       res.json({
@@ -73,20 +162,20 @@ export class TemplateController {
     try {
       const { id } = req.params;
       const user = (req as any).user;
-      const isSuperAdmin = user?.role?.toLowerCase() === 'super_admin';
+      const ctx = await this.resolveAccessContext(user);
 
-      // Cache check
+      // Cache check (authorize after parsing; handle legacy double-stringified entries safely)
       const cacheKey = `template:${id}`;
-      const cached = await cache.get(cacheKey);
+      const cachedTemplate = this.normalizeCachedTemplate(await cache.get(cacheKey));
 
-      let userCompanyId: string | null = null;
-      if (user?.id && !isSuperAdmin) {
-        const userResult = await pool.query("SELECT company_id FROM users WHERE id = $1", [user.id]);
-        userCompanyId = userResult.rows[0]?.company_id || null;
+      if (cachedTemplate && !this.canReadTemplate(cachedTemplate, ctx)) {
+        return res.status(404).json({ error: "Template not found" });
       }
 
       const [template, recentUsage, versionHistory, optimizationHistory] = await Promise.all([
-        cached ? Promise.resolve(JSON.parse(cached)) : this.repository.findById(id, isSuperAdmin, userCompanyId, user.id),
+        cachedTemplate
+          ? Promise.resolve(cachedTemplate)
+          : this.repository.findById(id, ctx.isSuperAdmin, ctx.userCompanyId, user.id),
         this.repository.findRecentUsage(id),
         this.repository.findVersionHistory(id),
         this.repository.findOptimizationHistory(id)
@@ -94,8 +183,9 @@ export class TemplateController {
 
       if (!template) return res.status(404).json({ error: "Template not found" });
 
-      if (!cached) {
-        await cache.set(cacheKey, JSON.stringify(template), 3600);
+      if (!cachedTemplate) {
+        // cache.set already handles JSON serialization
+        await cache.set(cacheKey, template, 3600);
       }
 
       if (user?.id) {
@@ -147,6 +237,8 @@ export class TemplateController {
         created_by: user.id
       });
 
+      this.scheduleLifecycleAudit(template, true);
+
       res.status(201).json({ message: "Template created successfully", template });
     } catch (error) {
       next(error);
@@ -157,12 +249,25 @@ export class TemplateController {
     try {
       const { id } = req.params;
       const user = (req as any).user;
+      const ctx = await this.resolveAccessContext(user);
+
+      const existing = await this.repository.findRawById(id, false);
+      if (!existing) return res.status(404).json({ error: "Template not found" });
+
+      if (!this.canMutateTemplate(existing, ctx)) {
+        return res.status(403).json({ error: "Access denied" });
+      }
 
       const template = await this.repository.update(id, req.body);
       if (!template) return res.status(404).json({ error: "Template not found or no changes made" });
 
       await cache.del(`template:${id}`);
       trackActivity.updateTemplate(user.id, id, req.body.name || template.name);
+
+      const hasCoreChanges = AUDITABLE_CORE_FIELDS.some((field) => req.body[field] !== undefined);
+      if (hasCoreChanges) {
+        this.scheduleLifecycleAudit(template, false);
+      }
 
       res.json({ message: "Template updated successfully", template });
     } catch (error) {
@@ -173,6 +278,18 @@ export class TemplateController {
   restore = async (req: Request, res: Response, next: NextFunction) => {
     try {
       const { id } = req.params;
+      const user = (req as any).user;
+      const ctx = await this.resolveAccessContext(user);
+
+      const existing = await this.repository.findRawById(id, true);
+      if (!existing || (!existing.deleted_at && existing.development_status !== 'archived')) {
+        return res.status(404).json({ error: "Template not found or not deleted" });
+      }
+
+      if (!this.canMutateTemplate(existing, ctx)) {
+        return res.status(403).json({ error: "Access denied" });
+      }
+
       const template = await this.repository.restore(id);
       if (!template) return res.status(404).json({ error: "Template not found or not deleted" });
 
@@ -187,6 +304,14 @@ export class TemplateController {
     try {
       const { id } = req.params;
       const user = (req as any).user;
+      const ctx = await this.resolveAccessContext(user);
+
+      const existing = await this.repository.findRawById(id, false);
+      if (!existing) return res.status(404).json({ error: "Template not found" });
+
+      if (!this.canMutateTemplate(existing, ctx)) {
+        return res.status(403).json({ error: "Access denied" });
+      }
 
       const userResult = await pool.query("SELECT company_id FROM users WHERE id = $1", [user.id]);
       const userCompanyId = userResult.rows[0]?.company_id || null;
@@ -253,11 +378,10 @@ export class TemplateController {
       const { id } = req.params;
       const { name, description, is_public } = req.body;
       const user = (req as any).user;
+      const ctx = await this.resolveAccessContext(user);
 
-      const userCompanyIdResult = await pool.query("SELECT company_id FROM users WHERE id = $1", [user.id]);
-      const userCompanyId = userCompanyIdResult.rows[0]?.company_id || null;
-
-      const original = await this.repository.findById(id, true, null, user.id); // Get without scope check for cloning if public
+      // Enforce visibility/ownership scope so private or cross-company templates cannot be cloned
+      const original = await this.repository.findById(id, ctx.isSuperAdmin, ctx.userCompanyId, user.id);
       if (!original) return res.status(404).json({ error: "Template not found" });
 
       const data = {
@@ -266,7 +390,7 @@ export class TemplateController {
         name,
         description: description || `Clone of ${original.name}`,
         is_public,
-        company_id: userCompanyId,
+        company_id: ctx.userCompanyId,
         template_scope: 'user',
         is_read_only: false,
         created_by: user.id
@@ -298,6 +422,11 @@ export class TemplateController {
       const { id } = req.params;
       const { reason } = req.body;
       const user = (req as any).user;
+      const ctx = await this.resolveAccessContext(user);
+
+      const existing = await this.repository.findRawById(id, false);
+      if (!existing) return res.status(404).json({ error: "Template not found" });
+      if (!this.canMutateTemplate(existing, ctx)) return res.status(403).json({ error: "Access denied" });
 
       const result = await this.repository.promoteStatus(id, user.id, reason);
       if (!result || !result.success) return res.status(400).json(result || { error: "Promotion failed" });
@@ -314,6 +443,11 @@ export class TemplateController {
       const { id } = req.params;
       const { reason } = req.body;
       const user = (req as any).user;
+      const ctx = await this.resolveAccessContext(user);
+
+      const existing = await this.repository.findRawById(id, false);
+      if (!existing) return res.status(404).json({ error: "Template not found" });
+      if (!this.canMutateTemplate(existing, ctx)) return res.status(403).json({ error: "Access denied" });
 
       const result = await this.repository.archive(id, user.id, reason);
       if (!result || !result.success) return res.status(400).json(result || { error: "Archive failed" });
@@ -330,6 +464,11 @@ export class TemplateController {
       const { id } = req.params;
       const { compliance_score, notes } = req.body;
       const user = (req as any).user;
+      const ctx = await this.resolveAccessContext(user);
+
+      const existing = await this.repository.findRawById(id, false);
+      if (!existing) return res.status(404).json({ error: "Template not found" });
+      if (!this.canMutateTemplate(existing, ctx)) return res.status(403).json({ error: "Access denied" });
 
       const result = await this.repository.approveCompliance(id, user.id, compliance_score, notes);
       if (!result || !result.success) return res.status(400).json(result || { error: "Compliance approval failed" });
@@ -345,6 +484,19 @@ export class TemplateController {
     try {
       const { id } = req.params;
       const user = (req as any).user;
+      const ctx = await this.resolveAccessContext(user);
+
+      const existing = await this.repository.findRawById(id, false);
+      if (!existing) return res.status(404).json({ error: "Template not found" });
+      if (!this.canMutateTemplate(existing, ctx)) return res.status(403).json({ error: "Access denied" });
+
+      const activeDocs = await this.repository.countActiveDocuments(id);
+      if (activeDocs > 0) {
+        return res.status(400).json({
+          error: `Template is being used by ${activeDocs} active document(s) and cannot be deleted`,
+        });
+      }
+
       const template = await this.repository.softDelete(id, user.id);
       if (!template) return res.status(404).json({ error: "Template not found" });
 
@@ -360,11 +512,59 @@ export class TemplateController {
   hardDelete = async (req: Request, res: Response, next: NextFunction) => {
     try {
       const { id } = req.params;
+      const user = (req as any).user;
+      const ctx = await this.resolveAccessContext(user);
+
+      const existing = await this.repository.findRawById(id, true);
+      if (!existing) return res.status(404).json({ error: "Template not found" });
+      if (!this.canMutateTemplate(existing, ctx)) return res.status(403).json({ error: "Access denied" });
+
+      if (existing.deleted_at == null && existing.development_status !== 'archived') {
+        return res.status(400).json({
+          error: "Template must be moved to trash or archived before permanent deletion",
+        });
+      }
+
       const success = await this.repository.hardDelete(id);
       if (!success) return res.status(404).json({ error: "Template not found" });
 
       await cache.del(`template:${id}`);
       res.json({ message: "Template permanently deleted" });
+    } catch (error) {
+      next(error);
+    }
+  };
+
+  getAudits = async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      const { id } = req.params;
+      const user = (req as any).user;
+      const ctx = await this.resolveAccessContext(user);
+
+      const template = await this.repository.findById(id, ctx.isSuperAdmin, ctx.userCompanyId, user.id);
+      if (!template) return res.status(404).json({ error: "Template not found" });
+
+      const audits = await templateAuditService.getTemplateAudits(id);
+      res.json({ audits });
+    } catch (error) {
+      next(error);
+    }
+  };
+
+  triggerAudit = async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      const { id } = req.params;
+      const user = (req as any).user;
+      const ctx = await this.resolveAccessContext(user);
+
+      const template = await this.repository.findById(id, ctx.isSuperAdmin, ctx.userCompanyId, user.id);
+      if (!template) return res.status(404).json({ error: "Template not found" });
+
+      const auditId = await templateAuditService.triggerManualAudit(id);
+      res.status(202).json({
+        message: "Template audit triggered successfully",
+        audit_id: auditId,
+      });
     } catch (error) {
       next(error);
     }

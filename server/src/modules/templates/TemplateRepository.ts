@@ -6,6 +6,8 @@ const JSONB_UPDATE_FIELDS = new Set([
   'variables',
   'template_paragraphs',
   'gkg_context_strategy',
+  'context_injection_config',
+  'prompt_build_up',
 ]);
 
 export class TemplateRepository {
@@ -273,6 +275,22 @@ export class TemplateRepository {
     return result.rows[0] || null;
   }
 
+  async findRawById(id: string, includeDeleted: boolean = false, client?: PoolClient) {
+    const db = client || this.pool;
+    const whereClause = includeDeleted ? 'WHERE id = $1' : 'WHERE id = $1 AND deleted_at IS NULL';
+    const result = await db.query(`SELECT * FROM templates ${whereClause}`, [id]);
+    return result.rows[0] || null;
+  }
+
+  async countActiveDocuments(templateId: string, client?: PoolClient): Promise<number> {
+    const db = client || this.pool;
+    const result = await db.query(
+      'SELECT COUNT(*)::int AS count FROM documents WHERE template_id = $1 AND deleted_at IS NULL',
+      [templateId]
+    );
+    return Number(result.rows[0]?.count || 0);
+  }
+
   async findRecentUsage(templateId: string, limit: number = 10, client?: PoolClient) {
     const db = client || this.pool;
     const result = await db.query(
@@ -350,20 +368,25 @@ export class TemplateRepository {
     const result = await db.query(
       `
       INSERT INTO templates (
-        id, name, description, framework, category, content, variables, 
-        is_public, template_scope, company_id, is_read_only, created_by, 
-        system_prompt, prompt_build_up, template_paragraphs
+        id, name, description, framework, category, content, variables,
+        is_public, template_scope, company_id, is_read_only, created_by,
+        system_prompt, prompt_build_up, template_paragraphs,
+        context_injection_config, gkg_context_strategy, prompt_version
       )
-      VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15)
+      VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18)
       RETURNING *
     `,
       [
         data.id, data.name, data.description, data.framework, data.category,
-        JSON.stringify(data.content), JSON.stringify(data.variables),
+        this.normalizeJsonbUpdateValue('content', data.content) ?? '{}',
+        this.normalizeJsonbUpdateValue('variables', data.variables ?? []) ?? '[]',
         data.is_public, data.template_scope, data.company_id,
         data.is_read_only, data.created_by, data.system_prompt,
-        data.prompt_build_up ? JSON.stringify(data.prompt_build_up) : null,
-        data.template_paragraphs ? JSON.stringify(data.template_paragraphs) : null,
+        data.prompt_build_up !== undefined ? this.normalizeJsonbUpdateValue('prompt_build_up', data.prompt_build_up) : null,
+        data.template_paragraphs !== undefined ? this.normalizeJsonbUpdateValue('template_paragraphs', data.template_paragraphs) : null,
+        data.context_injection_config !== undefined ? this.normalizeJsonbUpdateValue('context_injection_config', data.context_injection_config) : null,
+        data.gkg_context_strategy !== undefined ? this.normalizeJsonbUpdateValue('gkg_context_strategy', data.gkg_context_strategy) : null,
+        data.prompt_version ?? 1,
       ]
     );
     return result.rows[0];
@@ -378,7 +401,8 @@ export class TemplateRepository {
     const allowedFields = [
       'name', 'description', 'framework', 'category', 'content', 'variables',
       'is_public', 'system_prompt', 'quality_threshold', 'prompt_version',
-      'template_paragraphs', 'gkg_context_strategy', 'development_status'
+      'template_paragraphs', 'gkg_context_strategy', 'development_status',
+      'context_injection_config', 'prompt_build_up'
     ];
 
     for (const field of allowedFields) {
@@ -515,8 +539,9 @@ export class TemplateRepository {
 
   async findUsageTrends(templateId: string, days: number = 30, client?: PoolClient) {
     const db = client || this.pool;
+    const safeDays = Number.isFinite(Number(days)) && Number(days) > 0 ? Math.trunc(Number(days)) : 30;
     const result = await db.query(`
-      SELECT 
+      SELECT
         DATE(used_at) as date,
         COUNT(*) as usage_count,
         AVG(word_count) as avg_word_count,
@@ -525,10 +550,10 @@ export class TemplateRepository {
         COUNT(DISTINCT user_id) as unique_users
       FROM template_usage
       WHERE template_id = $1
-      AND used_at >= NOW() - INTERVAL '${days} days'
+      AND used_at >= NOW() - ($2 * INTERVAL '1 day')
       GROUP BY DATE(used_at)
       ORDER BY date DESC
-    `, [templateId]);
+    `, [templateId, safeDays]);
     return result.rows;
   }
 }

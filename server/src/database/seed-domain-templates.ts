@@ -1,3 +1,4 @@
+import 'dotenv/config'
 import { connectDatabase, getDatabasePool } from "./connection"
 import { logger } from "../utils/logger"
 import { randomUUID as uuidv4 } from 'crypto'
@@ -9,7 +10,13 @@ async function seedDomainTemplates() {
         await connectDatabase()
         const db = getDatabasePool()
 
-        const adminId = "3a82e0e8-c54d-4f99-b1d7-e651ce101341" // From seed.ts
+        const adminRes = await db.query(
+            `SELECT id FROM users WHERE email = 'admin@adpa.com' OR role IN ('super_admin', 'admin') ORDER BY (email = 'admin@adpa.com') DESC LIMIT 1`
+        )
+        if (adminRes.rows.length === 0) {
+            throw new Error("No admin user found in users table to attribute domain templates.")
+        }
+        const adminId: string = adminRes.rows[0].id
 
         // Infrastructure Templates (Bentley Focus)
         const infrastructureTemplates = [
@@ -107,7 +114,7 @@ async function seedDomainTemplates() {
                 ]
             },
             {
-                id: "f6a7b8c9-d0e1-4234-cafe-1234567890cd",
+                id: "f6a7b8c9-d0e1-4234-8afe-1234567890cd",
                 name: "Materials Approval Register",
                 description: "Tracking register for construction material compliance and approval.",
                 framework: "QA/QC",
@@ -171,7 +178,7 @@ async function seedDomainTemplates() {
                 ]
             },
             {
-                id: "c3d4e5f6-a7b8-4c9d-0e1f-2a3b4c5d6e7f",
+                id: "c3d4e5f6-a7b8-4c9d-8e1f-2a3b4c5d6e7f",
                 name: "Engineering Design Basis Report",
                 description: "Foundational engineering parameters for infrastructure design.",
                 framework: "Engineering Standards",
@@ -192,7 +199,7 @@ async function seedDomainTemplates() {
                 ]
             },
             {
-                id: "d4e5f6a7-b8c9-4d0e-1f2a-3b4c5d6e7f8g",
+                id: "d4e5f6a7-b8c9-4d0e-8f2a-3b4c5d6e7f80",
                 name: "Testing & Commissioning Plan",
                 description: "Procedures for testing and handover of completed assets.",
                 framework: "Commissioning",
@@ -212,7 +219,7 @@ async function seedDomainTemplates() {
                 ]
             },
             {
-                id: "e5f6a7b8-c9d0-4e1f-2a3b-4c5d6e7f8g9h",
+                id: "e5f6a7b8-c9d0-4e1f-9a3b-4c5d6e7f8091",
                 name: "Sustainability/Carbon Footprint Report (Construction)",
                 description: "Environmental impact and carbon tracking for infrastructure projects.",
                 framework: "GRI/LEED",
@@ -236,7 +243,7 @@ async function seedDomainTemplates() {
         // Supply Chain Templates (Azure Focus)
         const supplyChainTemplates = [
             {
-                id: "f6a7b8c9-d0e1-4f2a-3b4c-5d6e7f8g9h0i",
+                id: "f6a7b8c9-d0e1-4f2a-8b4c-5d6e7f8091a2",
                 name: "Inventory Status Report",
                 description: "Real-time inventory levels and warehouse status.",
                 framework: "Logistics",
@@ -277,7 +284,7 @@ async function seedDomainTemplates() {
                 ]
             },
             {
-                id: "2b3c4d5e-6f7g-4a7b-8c9d-e0f1a2b3c4d5",
+                id: "2b3c4d5e-6f70-4a7b-8c9d-e0f1a2b3c4d5",
                 name: "Sustainability/ESG Report (Supply Chain)",
                 description: "Environmental and social governance reporting for supply chain nodes.",
                 framework: "GRI",
@@ -297,7 +304,7 @@ async function seedDomainTemplates() {
                 ]
             },
             {
-                id: "3c4d5e6f-7g8h-4a7b-8c9d-e0f1a2b3c4d5",
+                id: "3c4d5e6f-7081-4a7b-8c9d-e0f1a2b3c4d5",
                 name: "Supply Chain Risk Assessment",
                 description: "Identification and mitigation of supply chain disruptions.",
                 framework: "Risk Management",
@@ -318,7 +325,7 @@ async function seedDomainTemplates() {
                 ]
             },
             {
-                id: "4d5e6f7g-8h9i-4a7b-8c9d-e0f1a2b3c4d5",
+                id: "4d5e6f70-8192-4a7b-8c9d-e0f1a2b3c4d5",
                 name: "Warehouse Operations Report",
                 description: "Performance metrics and operational health of warehouse nodes.",
                 framework: "WMS",
@@ -339,7 +346,7 @@ async function seedDomainTemplates() {
                 ]
             },
             {
-                id: "5e6f7g8h-9i0j-4a7b-8c9d-e0f1a2b3c4d5",
+                id: "5e6f7081-92a3-4a7b-8c9d-e0f1a2b3c4d5",
                 name: "Quality Control Documentation (Logistics)",
                 description: "Verification of goods quality during transit and storage.",
                 framework: "Quality",
@@ -360,7 +367,7 @@ async function seedDomainTemplates() {
                 ]
             },
             {
-                id: "6f7g8h9i-0j1k-4a7b-8c9d-e0f1a2b3c4d5",
+                id: "6f708192-a3b4-4a7b-8c9d-e0f1a2b3c4d5",
                 name: "Supplier Compliance Report",
                 description: "Assessment of supplier adherence to contractual and quality standards.",
                 framework: "Procurement",
@@ -380,7 +387,7 @@ async function seedDomainTemplates() {
                 ]
             },
             {
-                id: "7g8h9i0j-1k2l-4a7b-8c9d-e0f1a2b3c4d5",
+                id: "708192a3-b4c5-4a7b-8c9d-e0f1a2b3c4d5",
                 name: "Logistics Performance Metrics",
                 description: "End-to-end logistics efficiency and cost analysis.",
                 framework: "Logistics",
@@ -400,7 +407,7 @@ async function seedDomainTemplates() {
                 ]
             },
             {
-                id: "8h9i0j1k-2l3m-4a7b-8c9d-e0f1a2b3c4d5",
+                id: "8192a3b4-c5d6-4a7b-8c9d-e0f1a2b3c4d5",
                 name: "Carbon Emissions Report (Logistics)",
                 description: "Detailed carbon tracking for transportation and freight.",
                 framework: "Sustainability",
@@ -418,7 +425,7 @@ async function seedDomainTemplates() {
                 ]
             },
             {
-                id: "9i0j1k2l-3m4n-4a7b-8c9d-e0f1a2b3c4d5",
+                id: "92a3b4c5-d6e7-4a7b-8c9d-e0f1a2b3c4d5",
                 name: "IoT Device Status Report",
                 description: "Health and telemetry status of IoT nodes in the supply chain.",
                 framework: "Technology",
@@ -443,29 +450,59 @@ async function seedDomainTemplates() {
         const allTemplates = [...infrastructureTemplates, ...supplyChainTemplates];
 
         for (const template of allTemplates) {
+            const enrichedContent = {
+                ...template.content,
+                metadata: {
+                    sub_category: template.sub_category || null,
+                    framework: template.framework,
+                },
+            };
+            const templateParagraphs = template.content.sections.map((section, idx) => ({
+                order: idx + 1,
+                section_name: section.title,
+                section_type: "paragraph",
+                description: `Required section for ${template.name}: ${section.title}.`,
+                required: section.required !== false,
+                prompt_guidance: section.content.trim(),
+            }));
+            const systemPrompt = `You are a domain specialist authoring a ${template.name} aligned with ${template.framework} (${template.category} / ${template.sub_category}). Ground all content in real project context, populate every template variable without leaving raw {{variable}} placeholders, and clearly flag missing data as [TBD - Source Needed].`;
+
             await db.query(`
-        INSERT INTO templates (id, name, description, framework, category, sub_category, content, variables, is_public, created_by)
-        VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)
+        INSERT INTO templates (
+          id, name, description, framework, category, content, variables,
+          is_public, template_scope, is_read_only, created_by, system_prompt, template_paragraphs
+        )
+        VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13)
         ON CONFLICT (id) DO UPDATE SET
           name = EXCLUDED.name,
           description = EXCLUDED.description,
           framework = EXCLUDED.framework,
           category = EXCLUDED.category,
-          sub_category = EXCLUDED.sub_category,
           content = EXCLUDED.content,
           variables = EXCLUDED.variables,
-          is_public = EXCLUDED.is_public
+          is_public = EXCLUDED.is_public,
+          system_prompt = COALESCE(NULLIF(templates.system_prompt, ''), EXCLUDED.system_prompt),
+          template_paragraphs = CASE
+            WHEN templates.template_paragraphs IS NULL
+              OR jsonb_typeof(templates.template_paragraphs) != 'array'
+              OR jsonb_array_length(templates.template_paragraphs) = 0
+            THEN EXCLUDED.template_paragraphs
+            ELSE templates.template_paragraphs
+          END
       `, [
                 template.id,
                 template.name,
                 template.description,
                 template.framework,
                 template.category,
-                template.sub_category || null,
-                JSON.stringify(template.content),
+                JSON.stringify(enrichedContent),
                 JSON.stringify(template.variables),
                 true,
-                adminId
+                "standard",
+                true,
+                adminId,
+                systemPrompt,
+                JSON.stringify(templateParagraphs),
             ]);
         }
 

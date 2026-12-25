@@ -7,11 +7,12 @@
 
 INSERT INTO templates (
     id, name, description, framework, category, content, variables, is_public, created_by
-) VALUES (
+)
+SELECT
     gen_random_uuid(),
     'Data Governance Plan',
     'Comprehensive data governance plan covering governance framework, policies, standards, and organizational structure',
-    'DMBOK',
+    'DMBOK 2.0',
     'Data Governance',
     '{
         "sections": [
@@ -61,130 +62,130 @@ INSERT INTO templates (
         }
     }',
     '[
-        {
-            "name": "organization_name",
-            "type": "text",
-            "required": true,
-            "description": "Name of the organization"
-        },
-        {
-            "name": "chief_data_officer",
-            "type": "text",
-            "required": true,
-            "description": "Name of the Chief Data Officer"
-        },
-        {
-            "name": "governance_approach",
-            "type": "text",
-            "required": true,
-            "description": "Data governance approach"
-        },
-        {
-            "name": "implementation_start_date",
-            "type": "date",
-            "required": true,
-            "description": "Implementation start date"
-        },
-        {
-            "name": "target_completion_date",
-            "type": "date",
-            "required": true,
-            "description": "Target completion date"
-        },
-        {
-            "name": "governance_objectives",
-            "type": "array",
-            "required": true,
-            "description": "Data governance objectives"
-        },
-        {
-            "name": "governance_model",
-            "type": "text",
-            "required": true,
-            "description": "Governance model"
-        },
-        {
-            "name": "governance_principles",
-            "type": "array",
-            "required": true,
-            "description": "Governance principles"
-        },
-        {
-            "name": "governance_scope",
-            "type": "text",
-            "required": true,
-            "description": "Governance scope"
-        },
-        {
-            "name": "governance_boundaries",
-            "type": "text",
-            "required": true,
-            "description": "Governance boundaries"
-        },
-        {
-            "name": "governance_bodies",
-            "type": "array",
-            "required": true,
-            "description": "Governance bodies and structure"
-        },
-        {
-            "name": "data_policies",
-            "type": "array",
-            "required": true,
-            "description": "Data policies"
-        },
-        {
-            "name": "quality_framework",
-            "type": "text",
-            "required": true,
-            "description": "Data quality framework"
-        },
-        {
-            "name": "quality_dimensions",
-            "type": "array",
-            "required": true,
-            "description": "Data quality dimensions"
-        },
-        {
-            "name": "quality_standards",
-            "type": "text",
-            "required": true,
-            "description": "Data quality standards"
-        },
-        {
-            "name": "quality_monitoring",
-            "type": "text",
-            "required": true,
-            "description": "Quality monitoring process"
-        },
-        {
-            "name": "regulatory_requirements",
-            "type": "array",
-            "required": true,
-            "description": "Regulatory requirements"
-        },
-        {
-            "name": "compliance_framework",
-            "type": "text",
-            "required": true,
-            "description": "Compliance framework"
-        },
-        {
-            "name": "audit_process",
-            "type": "text",
-            "required": true,
-            "description": "Audit process"
-        },
-        {
-            "name": "risk_management",
-            "type": "text",
-            "required": true,
-            "description": "Risk management process"
-        }
+            {
+                    "name": "organization_name",
+                    "type": "text",
+                    "required": true,
+                    "description": "Name of the organization"
+            },
+            {
+                    "name": "chief_data_officer",
+                    "type": "text",
+                    "required": true,
+                    "description": "Name of the Chief Data Officer"
+            },
+            {
+                    "name": "governance_approach",
+                    "type": "text",
+                    "required": true,
+                    "description": "Data governance approach"
+            },
+            {
+                    "name": "implementation_start_date",
+                    "type": "date",
+                    "required": true,
+                    "description": "Implementation start date"
+            },
+            {
+                    "name": "target_completion_date",
+                    "type": "date",
+                    "required": true,
+                    "description": "Target completion date"
+            },
+            {
+                    "name": "governance_objectives",
+                    "type": "array",
+                    "required": true,
+                    "description": "Data governance objectives"
+            },
+            {
+                    "name": "governance_model",
+                    "type": "text",
+                    "required": true,
+                    "description": "Governance model"
+            },
+            {
+                    "name": "governance_principles",
+                    "type": "array",
+                    "required": true,
+                    "description": "Governance principles"
+            },
+            {
+                    "name": "governance_scope",
+                    "type": "text",
+                    "required": true,
+                    "description": "Governance scope"
+            },
+            {
+                    "name": "governance_boundaries",
+                    "type": "text",
+                    "required": true,
+                    "description": "Governance boundaries"
+            },
+            {
+                    "name": "governance_bodies",
+                    "type": "array",
+                    "required": true,
+                    "description": "Governance bodies and structure"
+            },
+            {
+                    "name": "data_policies",
+                    "type": "array",
+                    "required": true,
+                    "description": "Data policies"
+            },
+            {
+                    "name": "quality_framework",
+                    "type": "text",
+                    "required": true,
+                    "description": "Data quality framework"
+            },
+            {
+                    "name": "quality_dimensions",
+                    "type": "array",
+                    "required": true,
+                    "description": "Data quality dimensions"
+            },
+            {
+                    "name": "quality_standards",
+                    "type": "text",
+                    "required": true,
+                    "description": "Data quality standards"
+            },
+            {
+                    "name": "quality_monitoring",
+                    "type": "text",
+                    "required": true,
+                    "description": "Quality monitoring process"
+            },
+            {
+                    "name": "regulatory_requirements",
+                    "type": "array",
+                    "required": true,
+                    "description": "Regulatory requirements"
+            },
+            {
+                    "name": "compliance_framework",
+                    "type": "text",
+                    "required": true,
+                    "description": "Compliance framework"
+            },
+            {
+                    "name": "audit_process",
+                    "type": "text",
+                    "required": true,
+                    "description": "Audit process"
+            },
+            {
+                    "name": "risk_management",
+                    "type": "text",
+                    "required": true,
+                    "description": "Risk management process"
+            }
     ]',
     true,
-    (SELECT id FROM users WHERE email = 'admin@adpa.com' LIMIT 1)
-);
+    (SELECT id FROM users WHERE email = 'admin@adpa.com' LIMIT 1)
+WHERE NOT EXISTS (SELECT 1 FROM templates WHERE name = 'Data Governance Plan');
 
 -- ============================================================================
 -- DMBOK KNOWLEDGE AREA 2: DATA ARCHITECTURE
@@ -192,11 +193,12 @@ INSERT INTO templates (
 
 INSERT INTO templates (
     id, name, description, framework, category, content, variables, is_public, created_by
-) VALUES (
+)
+SELECT
     gen_random_uuid(),
     'Data Architecture Plan',
     'Comprehensive data architecture plan covering data modeling, data integration, and architectural standards',
-    'DMBOK',
+    'DMBOK 2.0',
     'Data Architecture',
     '{
         "sections": [
@@ -240,112 +242,112 @@ INSERT INTO templates (
         }
     }',
     '[
-        {
-            "name": "organization_name",
-            "type": "text",
-            "required": true,
-            "description": "Name of the organization"
-        },
-        {
-            "name": "data_architect",
-            "type": "text",
-            "required": true,
-            "description": "Name of the Data Architect"
-        },
-        {
-            "name": "architecture_approach",
-            "type": "text",
-            "required": true,
-            "description": "Data architecture approach"
-        },
-        {
-            "name": "architecture_objectives",
-            "type": "array",
-            "required": true,
-            "description": "Data architecture objectives"
-        },
-        {
-            "name": "modeling_approach",
-            "type": "text",
-            "required": true,
-            "description": "Data modeling approach"
-        },
-        {
-            "name": "data_models",
-            "type": "array",
-            "required": true,
-            "description": "Data models"
-        },
-        {
-            "name": "integration_strategy",
-            "type": "text",
-            "required": true,
-            "description": "Data integration strategy"
-        },
-        {
-            "name": "integration_patterns",
-            "type": "array",
-            "required": true,
-            "description": "Data integration patterns"
-        },
-        {
-            "name": "data_flow_architecture",
-            "type": "text",
-            "required": true,
-            "description": "Data flow architecture"
-        },
-        {
-            "name": "etl_processes",
-            "type": "text",
-            "required": true,
-            "description": "ETL/ELT processes"
-        },
-        {
-            "name": "naming_conventions",
-            "type": "text",
-            "required": true,
-            "description": "Naming conventions"
-        },
-        {
-            "name": "data_classifications",
-            "type": "array",
-            "required": true,
-            "description": "Data classifications"
-        },
-        {
-            "name": "metadata_standards",
-            "type": "text",
-            "required": true,
-            "description": "Metadata standards"
-        },
-        {
-            "name": "data_dictionary",
-            "type": "text",
-            "required": true,
-            "description": "Data dictionary"
-        },
-        {
-            "name": "database_technologies",
-            "type": "array",
-            "required": true,
-            "description": "Database technologies"
-        },
-        {
-            "name": "integration_tools",
-            "type": "array",
-            "required": true,
-            "description": "Integration tools"
-        },
-        {
-            "name": "architecture_patterns",
-            "type": "text",
-            "required": true,
-            "description": "Architecture patterns"
-        }
+            {
+                    "name": "organization_name",
+                    "type": "text",
+                    "required": true,
+                    "description": "Name of the organization"
+            },
+            {
+                    "name": "data_architect",
+                    "type": "text",
+                    "required": true,
+                    "description": "Name of the Data Architect"
+            },
+            {
+                    "name": "architecture_approach",
+                    "type": "text",
+                    "required": true,
+                    "description": "Data architecture approach"
+            },
+            {
+                    "name": "architecture_objectives",
+                    "type": "array",
+                    "required": true,
+                    "description": "Data architecture objectives"
+            },
+            {
+                    "name": "modeling_approach",
+                    "type": "text",
+                    "required": true,
+                    "description": "Data modeling approach"
+            },
+            {
+                    "name": "data_models",
+                    "type": "array",
+                    "required": true,
+                    "description": "Data models"
+            },
+            {
+                    "name": "integration_strategy",
+                    "type": "text",
+                    "required": true,
+                    "description": "Data integration strategy"
+            },
+            {
+                    "name": "integration_patterns",
+                    "type": "array",
+                    "required": true,
+                    "description": "Data integration patterns"
+            },
+            {
+                    "name": "data_flow_architecture",
+                    "type": "text",
+                    "required": true,
+                    "description": "Data flow architecture"
+            },
+            {
+                    "name": "etl_processes",
+                    "type": "text",
+                    "required": true,
+                    "description": "ETL/ELT processes"
+            },
+            {
+                    "name": "naming_conventions",
+                    "type": "text",
+                    "required": true,
+                    "description": "Naming conventions"
+            },
+            {
+                    "name": "data_classifications",
+                    "type": "array",
+                    "required": true,
+                    "description": "Data classifications"
+            },
+            {
+                    "name": "metadata_standards",
+                    "type": "text",
+                    "required": true,
+                    "description": "Metadata standards"
+            },
+            {
+                    "name": "data_dictionary",
+                    "type": "text",
+                    "required": true,
+                    "description": "Data dictionary"
+            },
+            {
+                    "name": "database_technologies",
+                    "type": "array",
+                    "required": true,
+                    "description": "Database technologies"
+            },
+            {
+                    "name": "integration_tools",
+                    "type": "array",
+                    "required": true,
+                    "description": "Integration tools"
+            },
+            {
+                    "name": "architecture_patterns",
+                    "type": "text",
+                    "required": true,
+                    "description": "Architecture patterns"
+            }
     ]',
     true,
-    (SELECT id FROM users WHERE email = 'admin@adpa.com' LIMIT 1)
-);
+    (SELECT id FROM users WHERE email = 'admin@adpa.com' LIMIT 1)
+WHERE NOT EXISTS (SELECT 1 FROM templates WHERE name = 'Data Architecture Plan');
 
 -- ============================================================================
 -- DMBOK KNOWLEDGE AREA 3: DATA MODELING AND DESIGN
@@ -353,11 +355,12 @@ INSERT INTO templates (
 
 INSERT INTO templates (
     id, name, description, framework, category, content, variables, is_public, created_by
-) VALUES (
+)
+SELECT
     gen_random_uuid(),
     'Data Modeling and Design Plan',
     'Comprehensive data modeling and design plan covering conceptual, logical, and physical data models',
-    'DMBOK',
+    'DMBOK 2.0',
     'Data Modeling and Design',
     '{
         "sections": [
@@ -401,82 +404,82 @@ INSERT INTO templates (
         }
     }',
     '[
-        {
-            "name": "organization_name",
-            "type": "text",
-            "required": true,
-            "description": "Name of the organization"
-        },
-        {
-            "name": "data_modeler",
-            "type": "text",
-            "required": true,
-            "description": "Name of the Data Modeler"
-        },
-        {
-            "name": "modeling_approach",
-            "type": "text",
-            "required": true,
-            "description": "Data modeling approach"
-        },
-        {
-            "name": "modeling_objectives",
-            "type": "array",
-            "required": true,
-            "description": "Data modeling objectives"
-        },
-        {
-            "name": "business_requirements",
-            "type": "text",
-            "required": true,
-            "description": "Business requirements"
-        },
-        {
-            "name": "conceptual_models",
-            "type": "array",
-            "required": true,
-            "description": "Conceptual data models"
-        },
-        {
-            "name": "logical_models",
-            "type": "array",
-            "required": true,
-            "description": "Logical data models"
-        },
-        {
-            "name": "physical_models",
-            "type": "array",
-            "required": true,
-            "description": "Physical data models"
-        },
-        {
-            "name": "version_control",
-            "type": "text",
-            "required": true,
-            "description": "Version control process"
-        },
-        {
-            "name": "model_governance",
-            "type": "text",
-            "required": true,
-            "description": "Model governance process"
-        },
-        {
-            "name": "change_management",
-            "type": "text",
-            "required": true,
-            "description": "Change management process"
-        },
-        {
-            "name": "model_documentation",
-            "type": "text",
-            "required": true,
-            "description": "Model documentation standards"
-        }
+            {
+                    "name": "organization_name",
+                    "type": "text",
+                    "required": true,
+                    "description": "Name of the organization"
+            },
+            {
+                    "name": "data_modeler",
+                    "type": "text",
+                    "required": true,
+                    "description": "Name of the Data Modeler"
+            },
+            {
+                    "name": "modeling_approach",
+                    "type": "text",
+                    "required": true,
+                    "description": "Data modeling approach"
+            },
+            {
+                    "name": "modeling_objectives",
+                    "type": "array",
+                    "required": true,
+                    "description": "Data modeling objectives"
+            },
+            {
+                    "name": "business_requirements",
+                    "type": "text",
+                    "required": true,
+                    "description": "Business requirements"
+            },
+            {
+                    "name": "conceptual_models",
+                    "type": "array",
+                    "required": true,
+                    "description": "Conceptual data models"
+            },
+            {
+                    "name": "logical_models",
+                    "type": "array",
+                    "required": true,
+                    "description": "Logical data models"
+            },
+            {
+                    "name": "physical_models",
+                    "type": "array",
+                    "required": true,
+                    "description": "Physical data models"
+            },
+            {
+                    "name": "version_control",
+                    "type": "text",
+                    "required": true,
+                    "description": "Version control process"
+            },
+            {
+                    "name": "model_governance",
+                    "type": "text",
+                    "required": true,
+                    "description": "Model governance process"
+            },
+            {
+                    "name": "change_management",
+                    "type": "text",
+                    "required": true,
+                    "description": "Change management process"
+            },
+            {
+                    "name": "model_documentation",
+                    "type": "text",
+                    "required": true,
+                    "description": "Model documentation standards"
+            }
     ]',
     true,
-    (SELECT id FROM users WHERE email = 'admin@adpa.com' LIMIT 1)
-);
+    (SELECT id FROM users WHERE email = 'admin@adpa.com' LIMIT 1)
+WHERE NOT EXISTS (SELECT 1 FROM templates WHERE name = 'Data Modeling and Design Plan');
 
 -- ============================================================================
 -- DMBOK KNOWLEDGE AREA 4: DATA STORAGE AND OPERATIONS
@@ -484,11 +487,12 @@ INSERT INTO templates (
 
 INSERT INTO templates (
     id, name, description, framework, category, content, variables, is_public, created_by
-) VALUES (
+)
+SELECT
     gen_random_uuid(),
     'Data Storage and Operations Plan',
     'Comprehensive data storage and operations plan covering database administration, backup, recovery, and performance management',
-    'DMBOK',
+    'DMBOK 2.0',
     'Data Storage and Operations',
     '{
         "sections": [
@@ -532,106 +536,106 @@ INSERT INTO templates (
         }
     }',
     '[
-        {
-            "name": "organization_name",
-            "type": "text",
-            "required": true,
-            "description": "Name of the organization"
-        },
-        {
-            "name": "database_administrator",
-            "type": "text",
-            "required": true,
-            "description": "Name of the Database Administrator"
-        },
-        {
-            "name": "storage_approach",
-            "type": "text",
-            "required": true,
-            "description": "Data storage approach"
-        },
-        {
-            "name": "storage_objectives",
-            "type": "array",
-            "required": true,
-            "description": "Data storage objectives"
-        },
-        {
-            "name": "administration_framework",
-            "type": "text",
-            "required": true,
-            "description": "Database administration framework"
-        },
-        {
-            "name": "database_environments",
-            "type": "array",
-            "required": true,
-            "description": "Database environments"
-        },
-        {
-            "name": "backup_strategy",
-            "type": "text",
-            "required": true,
-            "description": "Backup strategy"
-        },
-        {
-            "name": "backup_procedures",
-            "type": "array",
-            "required": true,
-            "description": "Backup procedures"
-        },
-        {
-            "name": "performance_monitoring",
-            "type": "text",
-            "required": true,
-            "description": "Performance monitoring process"
-        },
-        {
-            "name": "performance_metrics",
-            "type": "array",
-            "required": true,
-            "description": "Performance metrics"
-        },
-        {
-            "name": "optimization_strategies",
-            "type": "text",
-            "required": true,
-            "description": "Optimization strategies"
-        },
-        {
-            "name": "capacity_planning",
-            "type": "text",
-            "required": true,
-            "description": "Capacity planning process"
-        },
-        {
-            "name": "security_framework",
-            "type": "text",
-            "required": true,
-            "description": "Security framework"
-        },
-        {
-            "name": "access_control",
-            "type": "text",
-            "required": true,
-            "description": "Access control procedures"
-        },
-        {
-            "name": "encryption_standards",
-            "type": "text",
-            "required": true,
-            "description": "Encryption standards"
-        },
-        {
-            "name": "security_monitoring",
-            "type": "text",
-            "required": true,
-            "description": "Security monitoring process"
-        }
+            {
+                    "name": "organization_name",
+                    "type": "text",
+                    "required": true,
+                    "description": "Name of the organization"
+            },
+            {
+                    "name": "database_administrator",
+                    "type": "text",
+                    "required": true,
+                    "description": "Name of the Database Administrator"
+            },
+            {
+                    "name": "storage_approach",
+                    "type": "text",
+                    "required": true,
+                    "description": "Data storage approach"
+            },
+            {
+                    "name": "storage_objectives",
+                    "type": "array",
+                    "required": true,
+                    "description": "Data storage objectives"
+            },
+            {
+                    "name": "administration_framework",
+                    "type": "text",
+                    "required": true,
+                    "description": "Database administration framework"
+            },
+            {
+                    "name": "database_environments",
+                    "type": "array",
+                    "required": true,
+                    "description": "Database environments"
+            },
+            {
+                    "name": "backup_strategy",
+                    "type": "text",
+                    "required": true,
+                    "description": "Backup strategy"
+            },
+            {
+                    "name": "backup_procedures",
+                    "type": "array",
+                    "required": true,
+                    "description": "Backup procedures"
+            },
+            {
+                    "name": "performance_monitoring",
+                    "type": "text",
+                    "required": true,
+                    "description": "Performance monitoring process"
+            },
+            {
+                    "name": "performance_metrics",
+                    "type": "array",
+                    "required": true,
+                    "description": "Performance metrics"
+            },
+            {
+                    "name": "optimization_strategies",
+                    "type": "text",
+                    "required": true,
+                    "description": "Optimization strategies"
+            },
+            {
+                    "name": "capacity_planning",
+                    "type": "text",
+                    "required": true,
+                    "description": "Capacity planning process"
+            },
+            {
+                    "name": "security_framework",
+                    "type": "text",
+                    "required": true,
+                    "description": "Security framework"
+            },
+            {
+                    "name": "access_control",
+                    "type": "text",
+                    "required": true,
+                    "description": "Access control procedures"
+            },
+            {
+                    "name": "encryption_standards",
+                    "type": "text",
+                    "required": true,
+                    "description": "Encryption standards"
+            },
+            {
+                    "name": "security_monitoring",
+                    "type": "text",
+                    "required": true,
+                    "description": "Security monitoring process"
+            }
     ]',
     true,
-    (SELECT id FROM users WHERE email = 'admin@adpa.com' LIMIT 1)
-);
+    (SELECT id FROM users WHERE email = 'admin@adpa.com' LIMIT 1)
+WHERE NOT EXISTS (SELECT 1 FROM templates WHERE name = 'Data Storage and Operations Plan');
 
 -- ============================================================================
 -- DMBOK KNOWLEDGE AREA 5: DATA SECURITY
@@ -639,11 +643,12 @@ INSERT INTO templates (
 
 INSERT INTO templates (
     id, name, description, framework, category, content, variables, is_public, created_by
-) VALUES (
+)
+SELECT
     gen_random_uuid(),
     'Data Security Plan',
     'Comprehensive data security plan covering data protection, access control, and security monitoring',
-    'DMBOK',
+    'DMBOK 2.0',
     'Data Security',
     '{
         "sections": [
@@ -687,112 +692,112 @@ INSERT INTO templates (
         }
     }',
     '[
-        {
-            "name": "organization_name",
-            "type": "text",
-            "required": true,
-            "description": "Name of the organization"
-        },
-        {
-            "name": "ciso",
-            "type": "text",
-            "required": true,
-            "description": "Name of the Chief Information Security Officer"
-        },
-        {
-            "name": "security_approach",
-            "type": "text",
-            "required": true,
-            "description": "Data security approach"
-        },
-        {
-            "name": "security_objectives",
-            "type": "array",
-            "required": true,
-            "description": "Data security objectives"
-        },
-        {
-            "name": "classification_framework",
-            "type": "text",
-            "required": true,
-            "description": "Data classification framework"
-        },
-        {
-            "name": "data_categories",
-            "type": "array",
-            "required": true,
-            "description": "Data categories and classifications"
-        },
-        {
-            "name": "access_control_model",
-            "type": "text",
-            "required": true,
-            "description": "Access control model"
-        },
-        {
-            "name": "user_management",
-            "type": "text",
-            "required": true,
-            "description": "User management process"
-        },
-        {
-            "name": "rbac_roles",
-            "type": "array",
-            "required": true,
-            "description": "Role-based access control roles"
-        },
-        {
-            "name": "encryption_standards",
-            "type": "text",
-            "required": true,
-            "description": "Encryption standards"
-        },
-        {
-            "name": "data_masking",
-            "type": "text",
-            "required": true,
-            "description": "Data masking procedures"
-        },
-        {
-            "name": "anonymization",
-            "type": "text",
-            "required": true,
-            "description": "Data anonymization procedures"
-        },
-        {
-            "name": "data_loss_prevention",
-            "type": "text",
-            "required": true,
-            "description": "Data loss prevention measures"
-        },
-        {
-            "name": "monitoring_framework",
-            "type": "text",
-            "required": true,
-            "description": "Security monitoring framework"
-        },
-        {
-            "name": "security_metrics",
-            "type": "array",
-            "required": true,
-            "description": "Security metrics"
-        },
-        {
-            "name": "incident_response",
-            "type": "text",
-            "required": true,
-            "description": "Incident response process"
-        },
-        {
-            "name": "security_audits",
-            "type": "text",
-            "required": true,
-            "description": "Security audit process"
-        }
+            {
+                    "name": "organization_name",
+                    "type": "text",
+                    "required": true,
+                    "description": "Name of the organization"
+            },
+            {
+                    "name": "ciso",
+                    "type": "text",
+                    "required": true,
+                    "description": "Name of the Chief Information Security Officer"
+            },
+            {
+                    "name": "security_approach",
+                    "type": "text",
+                    "required": true,
+                    "description": "Data security approach"
+            },
+            {
+                    "name": "security_objectives",
+                    "type": "array",
+                    "required": true,
+                    "description": "Data security objectives"
+            },
+            {
+                    "name": "classification_framework",
+                    "type": "text",
+                    "required": true,
+                    "description": "Data classification framework"
+            },
+            {
+                    "name": "data_categories",
+                    "type": "array",
+                    "required": true,
+                    "description": "Data categories and classifications"
+            },
+            {
+                    "name": "access_control_model",
+                    "type": "text",
+                    "required": true,
+                    "description": "Access control model"
+            },
+            {
+                    "name": "user_management",
+                    "type": "text",
+                    "required": true,
+                    "description": "User management process"
+            },
+            {
+                    "name": "rbac_roles",
+                    "type": "array",
+                    "required": true,
+                    "description": "Role-based access control roles"
+            },
+            {
+                    "name": "encryption_standards",
+                    "type": "text",
+                    "required": true,
+                    "description": "Encryption standards"
+            },
+            {
+                    "name": "data_masking",
+                    "type": "text",
+                    "required": true,
+                    "description": "Data masking procedures"
+            },
+            {
+                    "name": "anonymization",
+                    "type": "text",
+                    "required": true,
+                    "description": "Data anonymization procedures"
+            },
+            {
+                    "name": "data_loss_prevention",
+                    "type": "text",
+                    "required": true,
+                    "description": "Data loss prevention measures"
+            },
+            {
+                    "name": "monitoring_framework",
+                    "type": "text",
+                    "required": true,
+                    "description": "Security monitoring framework"
+            },
+            {
+                    "name": "security_metrics",
+                    "type": "array",
+                    "required": true,
+                    "description": "Security metrics"
+            },
+            {
+                    "name": "incident_response",
+                    "type": "text",
+                    "required": true,
+                    "description": "Incident response process"
+            },
+            {
+                    "name": "security_audits",
+                    "type": "text",
+                    "required": true,
+                    "description": "Security audit process"
+            }
     ]',
     true,
-    (SELECT id FROM users WHERE email = 'admin@adpa.com' LIMIT 1)
-);
+    (SELECT id FROM users WHERE email = 'admin@adpa.com' LIMIT 1)
+WHERE NOT EXISTS (SELECT 1 FROM templates WHERE name = 'Data Security Plan');
 
 -- ============================================================================
 -- DMBOK KNOWLEDGE AREA 6: DATA INTEGRATION AND INTEROPERABILITY
@@ -800,11 +805,12 @@ INSERT INTO templates (
 
 INSERT INTO templates (
     id, name, description, framework, category, content, variables, is_public, created_by
-) VALUES (
+)
+SELECT
     gen_random_uuid(),
     'Data Integration and Interoperability Plan',
     'Comprehensive data integration and interoperability plan covering ETL processes, data synchronization, and API management',
-    'DMBOK',
+    'DMBOK 2.0',
     'Data Integration and Interoperability',
     '{
         "sections": [
@@ -848,100 +854,100 @@ INSERT INTO templates (
         }
     }',
     '[
-        {
-            "name": "organization_name",
-            "type": "text",
-            "required": true,
-            "description": "Name of the organization"
-        },
-        {
-            "name": "integration_architect",
-            "type": "text",
-            "required": true,
-            "description": "Name of the Integration Architect"
-        },
-        {
-            "name": "integration_approach",
-            "type": "text",
-            "required": true,
-            "description": "Data integration approach"
-        },
-        {
-            "name": "integration_objectives",
-            "type": "array",
-            "required": true,
-            "description": "Data integration objectives"
-        },
-        {
-            "name": "integration_patterns",
-            "type": "array",
-            "required": true,
-            "description": "Data integration patterns"
-        },
-        {
-            "name": "etl_framework",
-            "type": "text",
-            "required": true,
-            "description": "ETL framework"
-        },
-        {
-            "name": "etl_jobs",
-            "type": "array",
-            "required": true,
-            "description": "ETL jobs and processes"
-        },
-        {
-            "name": "synchronization_strategy",
-            "type": "text",
-            "required": true,
-            "description": "Data synchronization strategy"
-        },
-        {
-            "name": "real_time_integration",
-            "type": "text",
-            "required": true,
-            "description": "Real-time integration approach"
-        },
-        {
-            "name": "batch_processing",
-            "type": "text",
-            "required": true,
-            "description": "Batch processing approach"
-        },
-        {
-            "name": "data_consistency",
-            "type": "text",
-            "required": true,
-            "description": "Data consistency measures"
-        },
-        {
-            "name": "api_strategy",
-            "type": "text",
-            "required": true,
-            "description": "API strategy"
-        },
-        {
-            "name": "api_standards",
-            "type": "text",
-            "required": true,
-            "description": "API standards"
-        },
-        {
-            "name": "api_governance",
-            "type": "text",
-            "required": true,
-            "description": "API governance"
-        },
-        {
-            "name": "api_security",
-            "type": "text",
-            "required": true,
-            "description": "API security measures"
-        }
+            {
+                    "name": "organization_name",
+                    "type": "text",
+                    "required": true,
+                    "description": "Name of the organization"
+            },
+            {
+                    "name": "integration_architect",
+                    "type": "text",
+                    "required": true,
+                    "description": "Name of the Integration Architect"
+            },
+            {
+                    "name": "integration_approach",
+                    "type": "text",
+                    "required": true,
+                    "description": "Data integration approach"
+            },
+            {
+                    "name": "integration_objectives",
+                    "type": "array",
+                    "required": true,
+                    "description": "Data integration objectives"
+            },
+            {
+                    "name": "integration_patterns",
+                    "type": "array",
+                    "required": true,
+                    "description": "Data integration patterns"
+            },
+            {
+                    "name": "etl_framework",
+                    "type": "text",
+                    "required": true,
+                    "description": "ETL framework"
+            },
+            {
+                    "name": "etl_jobs",
+                    "type": "array",
+                    "required": true,
+                    "description": "ETL jobs and processes"
+            },
+            {
+                    "name": "synchronization_strategy",
+                    "type": "text",
+                    "required": true,
+                    "description": "Data synchronization strategy"
+            },
+            {
+                    "name": "real_time_integration",
+                    "type": "text",
+                    "required": true,
+                    "description": "Real-time integration approach"
+            },
+            {
+                    "name": "batch_processing",
+                    "type": "text",
+                    "required": true,
+                    "description": "Batch processing approach"
+            },
+            {
+                    "name": "data_consistency",
+                    "type": "text",
+                    "required": true,
+                    "description": "Data consistency measures"
+            },
+            {
+                    "name": "api_strategy",
+                    "type": "text",
+                    "required": true,
+                    "description": "API strategy"
+            },
+            {
+                    "name": "api_standards",
+                    "type": "text",
+                    "required": true,
+                    "description": "API standards"
+            },
+            {
+                    "name": "api_governance",
+                    "type": "text",
+                    "required": true,
+                    "description": "API governance"
+            },
+            {
+                    "name": "api_security",
+                    "type": "text",
+                    "required": true,
+                    "description": "API security measures"
+            }
     ]',
     true,
-    (SELECT id FROM users WHERE email = 'admin@adpa.com' LIMIT 1)
-);
+    (SELECT id FROM users WHERE email = 'admin@adpa.com' LIMIT 1)
+WHERE NOT EXISTS (SELECT 1 FROM templates WHERE name = 'Data Integration and Interoperability Plan');
 
 -- ============================================================================
 -- DMBOK KNOWLEDGE AREA 7: DOCUMENT AND CONTENT MANAGEMENT
@@ -949,11 +955,12 @@ INSERT INTO templates (
 
 INSERT INTO templates (
     id, name, description, framework, category, content, variables, is_public, created_by
-) VALUES (
+)
+SELECT
     gen_random_uuid(),
     'Document and Content Management Plan',
     'Comprehensive document and content management plan covering content lifecycle, metadata management, and search capabilities',
-    'DMBOK',
+    'DMBOK 2.0',
     'Document and Content Management',
     '{
         "sections": [
@@ -997,100 +1004,100 @@ INSERT INTO templates (
         }
     }',
     '[
-        {
-            "name": "organization_name",
-            "type": "text",
-            "required": true,
-            "description": "Name of the organization"
-        },
-        {
-            "name": "content_manager",
-            "type": "text",
-            "required": true,
-            "description": "Name of the Content Manager"
-        },
-        {
-            "name": "content_management_approach",
-            "type": "text",
-            "required": true,
-            "description": "Content management approach"
-        },
-        {
-            "name": "content_objectives",
-            "type": "array",
-            "required": true,
-            "description": "Content management objectives"
-        },
-        {
-            "name": "lifecycle_stages",
-            "type": "array",
-            "required": true,
-            "description": "Content lifecycle stages"
-        },
-        {
-            "name": "metadata_framework",
-            "type": "text",
-            "required": true,
-            "description": "Metadata framework"
-        },
-        {
-            "name": "metadata_standards",
-            "type": "array",
-            "required": true,
-            "description": "Metadata standards"
-        },
-        {
-            "name": "metadata_governance",
-            "type": "text",
-            "required": true,
-            "description": "Metadata governance"
-        },
-        {
-            "name": "metadata_quality",
-            "type": "text",
-            "required": true,
-            "description": "Metadata quality measures"
-        },
-        {
-            "name": "search_strategy",
-            "type": "text",
-            "required": true,
-            "description": "Search strategy"
-        },
-        {
-            "name": "search_capabilities",
-            "type": "array",
-            "required": true,
-            "description": "Search capabilities"
-        },
-        {
-            "name": "indexing_strategy",
-            "type": "text",
-            "required": true,
-            "description": "Indexing strategy"
-        },
-        {
-            "name": "retrieval_performance",
-            "type": "text",
-            "required": true,
-            "description": "Retrieval performance measures"
-        },
-        {
-            "name": "governance_framework",
-            "type": "text",
-            "required": true,
-            "description": "Content governance framework"
-        },
-        {
-            "name": "content_policies",
-            "type": "array",
-            "required": true,
-            "description": "Content policies"
-        }
+            {
+                    "name": "organization_name",
+                    "type": "text",
+                    "required": true,
+                    "description": "Name of the organization"
+            },
+            {
+                    "name": "content_manager",
+                    "type": "text",
+                    "required": true,
+                    "description": "Name of the Content Manager"
+            },
+            {
+                    "name": "content_management_approach",
+                    "type": "text",
+                    "required": true,
+                    "description": "Content management approach"
+            },
+            {
+                    "name": "content_objectives",
+                    "type": "array",
+                    "required": true,
+                    "description": "Content management objectives"
+            },
+            {
+                    "name": "lifecycle_stages",
+                    "type": "array",
+                    "required": true,
+                    "description": "Content lifecycle stages"
+            },
+            {
+                    "name": "metadata_framework",
+                    "type": "text",
+                    "required": true,
+                    "description": "Metadata framework"
+            },
+            {
+                    "name": "metadata_standards",
+                    "type": "array",
+                    "required": true,
+                    "description": "Metadata standards"
+            },
+            {
+                    "name": "metadata_governance",
+                    "type": "text",
+                    "required": true,
+                    "description": "Metadata governance"
+            },
+            {
+                    "name": "metadata_quality",
+                    "type": "text",
+                    "required": true,
+                    "description": "Metadata quality measures"
+            },
+            {
+                    "name": "search_strategy",
+                    "type": "text",
+                    "required": true,
+                    "description": "Search strategy"
+            },
+            {
+                    "name": "search_capabilities",
+                    "type": "array",
+                    "required": true,
+                    "description": "Search capabilities"
+            },
+            {
+                    "name": "indexing_strategy",
+                    "type": "text",
+                    "required": true,
+                    "description": "Indexing strategy"
+            },
+            {
+                    "name": "retrieval_performance",
+                    "type": "text",
+                    "required": true,
+                    "description": "Retrieval performance measures"
+            },
+            {
+                    "name": "governance_framework",
+                    "type": "text",
+                    "required": true,
+                    "description": "Content governance framework"
+            },
+            {
+                    "name": "content_policies",
+                    "type": "array",
+                    "required": true,
+                    "description": "Content policies"
+            }
     ]',
     true,
-    (SELECT id FROM users WHERE email = 'admin@adpa.com' LIMIT 1)
-);
+    (SELECT id FROM users WHERE email = 'admin@adpa.com' LIMIT 1)
+WHERE NOT EXISTS (SELECT 1 FROM templates WHERE name = 'Document and Content Management Plan');
 
 -- ============================================================================
 -- DMBOK KNOWLEDGE AREA 8: REFERENCE AND MASTER DATA
@@ -1098,11 +1105,12 @@ INSERT INTO templates (
 
 INSERT INTO templates (
     id, name, description, framework, category, content, variables, is_public, created_by
-) VALUES (
+)
+SELECT
     gen_random_uuid(),
     'Reference and Master Data Management Plan',
     'Comprehensive reference and master data management plan covering data standardization, data quality, and data governance',
-    'DMBOK',
+    'DMBOK 2.0',
     'Reference and Master Data',
     '{
         "sections": [
@@ -1146,88 +1154,88 @@ INSERT INTO templates (
         }
     }',
     '[
-        {
-            "name": "organization_name",
-            "type": "text",
-            "required": true,
-            "description": "Name of the organization"
-        },
-        {
-            "name": "master_data_manager",
-            "type": "text",
-            "required": true,
-            "description": "Name of the Master Data Manager"
-        },
-        {
-            "name": "master_data_approach",
-            "type": "text",
-            "required": true,
-            "description": "Master data management approach"
-        },
-        {
-            "name": "master_data_objectives",
-            "type": "array",
-            "required": true,
-            "description": "Master data management objectives"
-        },
-        {
-            "name": "master_data_domains",
-            "type": "array",
-            "required": true,
-            "description": "Master data domains"
-        },
-        {
-            "name": "standardization_framework",
-            "type": "text",
-            "required": true,
-            "description": "Data standardization framework"
-        },
-        {
-            "name": "data_standards",
-            "type": "array",
-            "required": true,
-            "description": "Data standards"
-        },
-        {
-            "name": "quality_framework",
-            "type": "text",
-            "required": true,
-            "description": "Data quality framework"
-        },
-        {
-            "name": "quality_dimensions",
-            "type": "array",
-            "required": true,
-            "description": "Data quality dimensions"
-        },
-        {
-            "name": "quality_monitoring",
-            "type": "text",
-            "required": true,
-            "description": "Quality monitoring process"
-        },
-        {
-            "name": "quality_improvement",
-            "type": "text",
-            "required": true,
-            "description": "Quality improvement process"
-        },
-        {
-            "name": "governance_framework",
-            "type": "text",
-            "required": true,
-            "description": "Data governance framework"
-        },
-        {
-            "name": "data_stewards",
-            "type": "array",
-            "required": true,
-            "description": "Data stewards"
-        }
+            {
+                    "name": "organization_name",
+                    "type": "text",
+                    "required": true,
+                    "description": "Name of the organization"
+            },
+            {
+                    "name": "master_data_manager",
+                    "type": "text",
+                    "required": true,
+                    "description": "Name of the Master Data Manager"
+            },
+            {
+                    "name": "master_data_approach",
+                    "type": "text",
+                    "required": true,
+                    "description": "Master data management approach"
+            },
+            {
+                    "name": "master_data_objectives",
+                    "type": "array",
+                    "required": true,
+                    "description": "Master data management objectives"
+            },
+            {
+                    "name": "master_data_domains",
+                    "type": "array",
+                    "required": true,
+                    "description": "Master data domains"
+            },
+            {
+                    "name": "standardization_framework",
+                    "type": "text",
+                    "required": true,
+                    "description": "Data standardization framework"
+            },
+            {
+                    "name": "data_standards",
+                    "type": "array",
+                    "required": true,
+                    "description": "Data standards"
+            },
+            {
+                    "name": "quality_framework",
+                    "type": "text",
+                    "required": true,
+                    "description": "Data quality framework"
+            },
+            {
+                    "name": "quality_dimensions",
+                    "type": "array",
+                    "required": true,
+                    "description": "Data quality dimensions"
+            },
+            {
+                    "name": "quality_monitoring",
+                    "type": "text",
+                    "required": true,
+                    "description": "Quality monitoring process"
+            },
+            {
+                    "name": "quality_improvement",
+                    "type": "text",
+                    "required": true,
+                    "description": "Quality improvement process"
+            },
+            {
+                    "name": "governance_framework",
+                    "type": "text",
+                    "required": true,
+                    "description": "Data governance framework"
+            },
+            {
+                    "name": "data_stewards",
+                    "type": "array",
+                    "required": true,
+                    "description": "Data stewards"
+            }
     ]',
     true,
-    (SELECT id FROM users WHERE email = 'admin@adpa.com' LIMIT 1)
-);
+    (SELECT id FROM users WHERE email = 'admin@adpa.com' LIMIT 1)
+WHERE NOT EXISTS (SELECT 1 FROM templates WHERE name = 'Reference and Master Data Management Plan');
 
 -- ============================================================================
 -- DMBOK KNOWLEDGE AREA 9: DATA WAREHOUSING AND BUSINESS INTELLIGENCE
@@ -1235,11 +1243,12 @@ INSERT INTO templates (
 
 INSERT INTO templates (
     id, name, description, framework, category, content, variables, is_public, created_by
-) VALUES (
+)
+SELECT
     gen_random_uuid(),
     'Data Warehousing and Business Intelligence Plan',
     'Comprehensive data warehousing and BI plan covering data warehouse design, ETL processes, and analytics capabilities',
-    'DMBOK',
+    'DMBOK 2.0',
     'Data Warehousing and Business Intelligence',
     '{
         "sections": [
@@ -1283,88 +1292,88 @@ INSERT INTO templates (
         }
     }',
     '[
-        {
-            "name": "organization_name",
-            "type": "text",
-            "required": true,
-            "description": "Name of the organization"
-        },
-        {
-            "name": "bi_manager",
-            "type": "text",
-            "required": true,
-            "description": "Name of the BI Manager"
-        },
-        {
-            "name": "bi_approach",
-            "type": "text",
-            "required": true,
-            "description": "Business intelligence approach"
-        },
-        {
-            "name": "bi_objectives",
-            "type": "array",
-            "required": true,
-            "description": "BI objectives"
-        },
-        {
-            "name": "architecture_approach",
-            "type": "text",
-            "required": true,
-            "description": "Data warehouse architecture approach"
-        },
-        {
-            "name": "warehouse_layers",
-            "type": "array",
-            "required": true,
-            "description": "Data warehouse layers"
-        },
-        {
-            "name": "etl_framework",
-            "type": "text",
-            "required": true,
-            "description": "ETL framework"
-        },
-        {
-            "name": "etl_jobs",
-            "type": "array",
-            "required": true,
-            "description": "ETL jobs and processes"
-        },
-        {
-            "name": "analytics_framework",
-            "type": "text",
-            "required": true,
-            "description": "Analytics framework"
-        },
-        {
-            "name": "analytics_types",
-            "type": "array",
-            "required": true,
-            "description": "Analytics types"
-        },
-        {
-            "name": "reporting_strategy",
-            "type": "text",
-            "required": true,
-            "description": "Reporting strategy"
-        },
-        {
-            "name": "dashboard_framework",
-            "type": "text",
-            "required": true,
-            "description": "Dashboard framework"
-        },
-        {
-            "name": "report_types",
-            "type": "array",
-            "required": true,
-            "description": "Report types"
-        }
+            {
+                    "name": "organization_name",
+                    "type": "text",
+                    "required": true,
+                    "description": "Name of the organization"
+            },
+            {
+                    "name": "bi_manager",
+                    "type": "text",
+                    "required": true,
+                    "description": "Name of the BI Manager"
+            },
+            {
+                    "name": "bi_approach",
+                    "type": "text",
+                    "required": true,
+                    "description": "Business intelligence approach"
+            },
+            {
+                    "name": "bi_objectives",
+                    "type": "array",
+                    "required": true,
+                    "description": "BI objectives"
+            },
+            {
+                    "name": "architecture_approach",
+                    "type": "text",
+                    "required": true,
+                    "description": "Data warehouse architecture approach"
+            },
+            {
+                    "name": "warehouse_layers",
+                    "type": "array",
+                    "required": true,
+                    "description": "Data warehouse layers"
+            },
+            {
+                    "name": "etl_framework",
+                    "type": "text",
+                    "required": true,
+                    "description": "ETL framework"
+            },
+            {
+                    "name": "etl_jobs",
+                    "type": "array",
+                    "required": true,
+                    "description": "ETL jobs and processes"
+            },
+            {
+                    "name": "analytics_framework",
+                    "type": "text",
+                    "required": true,
+                    "description": "Analytics framework"
+            },
+            {
+                    "name": "analytics_types",
+                    "type": "array",
+                    "required": true,
+                    "description": "Analytics types"
+            },
+            {
+                    "name": "reporting_strategy",
+                    "type": "text",
+                    "required": true,
+                    "description": "Reporting strategy"
+            },
+            {
+                    "name": "dashboard_framework",
+                    "type": "text",
+                    "required": true,
+                    "description": "Dashboard framework"
+            },
+            {
+                    "name": "report_types",
+                    "type": "array",
+                    "required": true,
+                    "description": "Report types"
+            }
     ]',
     true,
-    (SELECT id FROM users WHERE email = 'admin@adpa.com' LIMIT 1)
-);
+    (SELECT id FROM users WHERE email = 'admin@adpa.com' LIMIT 1)
+WHERE NOT EXISTS (SELECT 1 FROM templates WHERE name = 'Data Warehousing and Business Intelligence Plan');
 
 -- ============================================================================
 -- DMBOK KNOWLEDGE AREA 10: METADATA MANAGEMENT
@@ -1372,11 +1381,12 @@ INSERT INTO templates (
 
 INSERT INTO templates (
     id, name, description, framework, category, content, variables, is_public, created_by
-) VALUES (
+)
+SELECT
     gen_random_uuid(),
     'Metadata Management Plan',
     'Comprehensive metadata management plan covering metadata strategy, standards, and governance',
-    'DMBOK',
+    'DMBOK 2.0',
     'Metadata Management',
     '{
         "sections": [
@@ -1420,94 +1430,94 @@ INSERT INTO templates (
         }
     }',
     '[
-        {
-            "name": "organization_name",
-            "type": "text",
-            "required": true,
-            "description": "Name of the organization"
-        },
-        {
-            "name": "metadata_manager",
-            "type": "text",
-            "required": true,
-            "description": "Name of the Metadata Manager"
-        },
-        {
-            "name": "metadata_approach",
-            "type": "text",
-            "required": true,
-            "description": "Metadata management approach"
-        },
-        {
-            "name": "metadata_objectives",
-            "type": "array",
-            "required": true,
-            "description": "Metadata management objectives"
-        },
-        {
-            "name": "strategy_framework",
-            "type": "text",
-            "required": true,
-            "description": "Metadata strategy framework"
-        },
-        {
-            "name": "metadata_types",
-            "type": "array",
-            "required": true,
-            "description": "Metadata types"
-        },
-        {
-            "name": "standards_framework",
-            "type": "text",
-            "required": true,
-            "description": "Metadata standards framework"
-        },
-        {
-            "name": "metadata_schemas",
-            "type": "array",
-            "required": true,
-            "description": "Metadata schemas"
-        },
-        {
-            "name": "governance_framework",
-            "type": "text",
-            "required": true,
-            "description": "Metadata governance framework"
-        },
-        {
-            "name": "metadata_stewards",
-            "type": "array",
-            "required": true,
-            "description": "Metadata stewards"
-        },
-        {
-            "name": "tool_strategy",
-            "type": "text",
-            "required": true,
-            "description": "Metadata tool strategy"
-        },
-        {
-            "name": "metadata_repository",
-            "type": "text",
-            "required": true,
-            "description": "Metadata repository"
-        },
-        {
-            "name": "data_lineage_tools",
-            "type": "text",
-            "required": true,
-            "description": "Data lineage tools"
-        },
-        {
-            "name": "impact_analysis_tools",
-            "type": "text",
-            "required": true,
-            "description": "Impact analysis tools"
-        }
+            {
+                    "name": "organization_name",
+                    "type": "text",
+                    "required": true,
+                    "description": "Name of the organization"
+            },
+            {
+                    "name": "metadata_manager",
+                    "type": "text",
+                    "required": true,
+                    "description": "Name of the Metadata Manager"
+            },
+            {
+                    "name": "metadata_approach",
+                    "type": "text",
+                    "required": true,
+                    "description": "Metadata management approach"
+            },
+            {
+                    "name": "metadata_objectives",
+                    "type": "array",
+                    "required": true,
+                    "description": "Metadata management objectives"
+            },
+            {
+                    "name": "strategy_framework",
+                    "type": "text",
+                    "required": true,
+                    "description": "Metadata strategy framework"
+            },
+            {
+                    "name": "metadata_types",
+                    "type": "array",
+                    "required": true,
+                    "description": "Metadata types"
+            },
+            {
+                    "name": "standards_framework",
+                    "type": "text",
+                    "required": true,
+                    "description": "Metadata standards framework"
+            },
+            {
+                    "name": "metadata_schemas",
+                    "type": "array",
+                    "required": true,
+                    "description": "Metadata schemas"
+            },
+            {
+                    "name": "governance_framework",
+                    "type": "text",
+                    "required": true,
+                    "description": "Metadata governance framework"
+            },
+            {
+                    "name": "metadata_stewards",
+                    "type": "array",
+                    "required": true,
+                    "description": "Metadata stewards"
+            },
+            {
+                    "name": "tool_strategy",
+                    "type": "text",
+                    "required": true,
+                    "description": "Metadata tool strategy"
+            },
+            {
+                    "name": "metadata_repository",
+                    "type": "text",
+                    "required": true,
+                    "description": "Metadata repository"
+            },
+            {
+                    "name": "data_lineage_tools",
+                    "type": "text",
+                    "required": true,
+                    "description": "Data lineage tools"
+            },
+            {
+                    "name": "impact_analysis_tools",
+                    "type": "text",
+                    "required": true,
+                    "description": "Impact analysis tools"
+            }
     ]',
     true,
-    (SELECT id FROM users WHERE email = 'admin@adpa.com' LIMIT 1)
-);
+    (SELECT id FROM users WHERE email = 'admin@adpa.com' LIMIT 1)
+WHERE NOT EXISTS (SELECT 1 FROM templates WHERE name = 'Metadata Management Plan');
 
 -- ============================================================================
 -- DMBOK KNOWLEDGE AREA 11: DATA QUALITY
@@ -1515,11 +1525,12 @@ INSERT INTO templates (
 
 INSERT INTO templates (
     id, name, description, framework, category, content, variables, is_public, created_by
-) VALUES (
+)
+SELECT
     gen_random_uuid(),
     'Data Quality Management Plan',
     'Comprehensive data quality management plan covering quality assessment, monitoring, and improvement processes',
-    'DMBOK',
+    'DMBOK 2.0',
     'Data Quality',
     '{
         "sections": [
@@ -1563,94 +1574,94 @@ INSERT INTO templates (
         }
     }',
     '[
-        {
-            "name": "organization_name",
-            "type": "text",
-            "required": true,
-            "description": "Name of the organization"
-        },
-        {
-            "name": "data_quality_manager",
-            "type": "text",
-            "required": true,
-            "description": "Name of the Data Quality Manager"
-        },
-        {
-            "name": "quality_approach",
-            "type": "text",
-            "required": true,
-            "description": "Data quality approach"
-        },
-        {
-            "name": "quality_objectives",
-            "type": "array",
-            "required": true,
-            "description": "Data quality objectives"
-        },
-        {
-            "name": "quality_model",
-            "type": "text",
-            "required": true,
-            "description": "Data quality model"
-        },
-        {
-            "name": "quality_dimensions",
-            "type": "array",
-            "required": true,
-            "description": "Data quality dimensions"
-        },
-        {
-            "name": "assessment_approach",
-            "type": "text",
-            "required": true,
-            "description": "Quality assessment approach"
-        },
-        {
-            "name": "assessment_methods",
-            "type": "array",
-            "required": true,
-            "description": "Assessment methods"
-        },
-        {
-            "name": "quality_metrics",
-            "type": "array",
-            "required": true,
-            "description": "Quality metrics"
-        },
-        {
-            "name": "monitoring_framework",
-            "type": "text",
-            "required": true,
-            "description": "Quality monitoring framework"
-        },
-        {
-            "name": "monitoring_processes",
-            "type": "array",
-            "required": true,
-            "description": "Quality monitoring processes"
-        },
-        {
-            "name": "improvement_process",
-            "type": "text",
-            "required": true,
-            "description": "Quality improvement process"
-        },
-        {
-            "name": "root_cause_analysis",
-            "type": "text",
-            "required": true,
-            "description": "Root cause analysis process"
-        },
-        {
-            "name": "improvement_initiatives",
-            "type": "array",
-            "required": true,
-            "description": "Quality improvement initiatives"
-        }
+            {
+                    "name": "organization_name",
+                    "type": "text",
+                    "required": true,
+                    "description": "Name of the organization"
+            },
+            {
+                    "name": "data_quality_manager",
+                    "type": "text",
+                    "required": true,
+                    "description": "Name of the Data Quality Manager"
+            },
+            {
+                    "name": "quality_approach",
+                    "type": "text",
+                    "required": true,
+                    "description": "Data quality approach"
+            },
+            {
+                    "name": "quality_objectives",
+                    "type": "array",
+                    "required": true,
+                    "description": "Data quality objectives"
+            },
+            {
+                    "name": "quality_model",
+                    "type": "text",
+                    "required": true,
+                    "description": "Data quality model"
+            },
+            {
+                    "name": "quality_dimensions",
+                    "type": "array",
+                    "required": true,
+                    "description": "Data quality dimensions"
+            },
+            {
+                    "name": "assessment_approach",
+                    "type": "text",
+                    "required": true,
+                    "description": "Quality assessment approach"
+            },
+            {
+                    "name": "assessment_methods",
+                    "type": "array",
+                    "required": true,
+                    "description": "Assessment methods"
+            },
+            {
+                    "name": "quality_metrics",
+                    "type": "array",
+                    "required": true,
+                    "description": "Quality metrics"
+            },
+            {
+                    "name": "monitoring_framework",
+                    "type": "text",
+                    "required": true,
+                    "description": "Quality monitoring framework"
+            },
+            {
+                    "name": "monitoring_processes",
+                    "type": "array",
+                    "required": true,
+                    "description": "Quality monitoring processes"
+            },
+            {
+                    "name": "improvement_process",
+                    "type": "text",
+                    "required": true,
+                    "description": "Quality improvement process"
+            },
+            {
+                    "name": "root_cause_analysis",
+                    "type": "text",
+                    "required": true,
+                    "description": "Root cause analysis process"
+            },
+            {
+                    "name": "improvement_initiatives",
+                    "type": "array",
+                    "required": true,
+                    "description": "Quality improvement initiatives"
+            }
     ]',
     true,
-    (SELECT id FROM users WHERE email = 'admin@adpa.com' LIMIT 1)
-);
+    (SELECT id FROM users WHERE email = 'admin@adpa.com' LIMIT 1)
+WHERE NOT EXISTS (SELECT 1 FROM templates WHERE name = 'Data Quality Management Plan');
 
 -- ============================================================================
 -- DMBOK MIGRATION COMPLETE

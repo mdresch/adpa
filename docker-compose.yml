@@ -7,7 +7,7 @@ services:
     restart: always
     environment:
       POSTGRES_USER: myuser
-      POSTGRES_PASSWORD: mypassword
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
       POSTGRES_DB: adpa
     volumes:
       - postgres_data:/var/lib/postgresql/data
@@ -21,7 +21,7 @@ services:
     restart: always
     environment:
       POSTGRES_USER: morphic_user
-      POSTGRES_PASSWORD: morphic_password
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
       POSTGRES_DB: morphic
     volumes:
       - morphic_data:/var/lib/postgresql/data
@@ -37,7 +37,7 @@ services:
       # Database access details pointing to the postgres service
       DB_HOST: postgres
       DB_USER: myuser
-      DB_PASSWORD: mypassword
+      DB_PASSWORD: ${DB_PASSWORD:?set DB_PASSWORD in .env}
       DB_NAME: adpa
 
       # Connection pooler parameters
@@ -100,7 +100,7 @@ services:
     restart: always
     environment:
       MONGO_INITDB_ROOT_USERNAME: root
-      MONGO_INITDB_ROOT_PASSWORD: mypassword
+      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_INITDB_ROOT_PASSWORD:?set MONGO_INITDB_ROOT_PASSWORD in .env}
     volumes:
       - mongodb_data:/data/db
     ports:
@@ -122,20 +122,20 @@ services:
       - MONGODB_URI=mongodb://root:mypassword@mongodb:27017/adpa_rag?authSource=admin
       - NEO4J_URI=bolt://neo4j:7687
       - NEO4J_USERNAME=neo4j
-      - NEO4J_PASSWORD=mypassword
+      - NEO4J_PASSWORD=${NEO4J_PASSWORD:?set NEO4J_PASSWORD in .env}
       - RABBITMQ_URL=amqp://guest:guest@rabbitmq:5672
       - CLICKHOUSE_HOST=clickhouse
       - CLICKHOUSE_USER=default
       - CLICKHOUSE_PASSWORD=
       - CLICKHOUSE_DATABASE=default
-      - JWT_SECRET=adpa-secret-key-change-in-production-2025
+      - JWT_SECRET=${JWT_SECRET:?set JWT_SECRET in .env}
       - ENABLE_AUTH=true
       - FAIL_FAST_MODE=false
       - LANGFUSE_BASE_URL=http://langfuse-web:3000
       - LANGFUSE_OTLP_ENDPOINT=http://langfuse-web:3000/api/public/otel/v1/traces
-      - LANGFUSE_PUBLIC_KEY=pk-lf-5fc3bd74-750d-4ab7-9560-ed085e2671fb
-      - LANGFUSE_SECRET_KEY=sk-lf-a25cc92d-8320-47b0-a554-4e60d8e1f12f
-      - PINECONE_API_KEY=pcsk_5vEdP3_NUYZTUwJ8RV8zgSjGwAUTKtAwgTsm7enwDhxwDSZiWfwRRp9wG3Xjsbc9SbvjGT
+      - LANGFUSE_PUBLIC_KEY=${LANGFUSE_PUBLIC_KEY:?set LANGFUSE_PUBLIC_KEY in .env}
+      - LANGFUSE_SECRET_KEY=${LANGFUSE_SECRET_KEY:?set LANGFUSE_SECRET_KEY in .env}
+      - PINECONE_API_KEY=${PINECONE_API_KEY:?set PINECONE_API_KEY in .env}
       - PINECONE_INDEX=adpa-rag-index
       - ADDITIONAL_ALLOWED_ORIGINS=http://localhost:3005
       - OLLAMA_ENDPOINT=http://host.docker.internal:11434
@@ -165,11 +165,18 @@ services:
     build:
       context: .
       dockerfile: Dockerfile.frontend
+      args:
+        - NEXT_PUBLIC_FIREBASE_API_KEY=${NEXT_PUBLIC_FIREBASE_API_KEY}
+        - NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN=${NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN}
+        - NEXT_PUBLIC_FIREBASE_PROJECT_ID=${NEXT_PUBLIC_FIREBASE_PROJECT_ID}
+        - NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET=${NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET}
+        - NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID=${NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID}
+        - NEXT_PUBLIC_FIREBASE_APP_ID=${NEXT_PUBLIC_FIREBASE_APP_ID}
     container_name: adpa-frontend
     restart: always
     environment:
       - NODE_ENV=development
-      - BACKEND_URL=https://adpa-backend.agreeablegrass-418bd4ba.westeurope.azurecontainerapps.io
+      - BACKEND_URL=http://adpa-backend:5000
       - NEXT_PUBLIC_BACKEND_URL=http://localhost:5000
     ports:
       - "3005:3005"
@@ -183,7 +190,7 @@ services:
     restart: always
     environment:
       POSTGRES_USER: langfuse
-      POSTGRES_PASSWORD: langfusepassword
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
       POSTGRES_DB: langfuse
       TZ: UTC
       PGTZ: UTC
@@ -205,7 +212,7 @@ services:
     environment:
       CLICKHOUSE_DB: default
       CLICKHOUSE_USER: clickhouse
-      CLICKHOUSE_PASSWORD: clickhousepassword
+      CLICKHOUSE_PASSWORD: ${CLICKHOUSE_PASSWORD:?set CLICKHOUSE_PASSWORD in .env}
     volumes:
       - langfuse_clickhouse_data:/var/lib/clickhouse
       - langfuse_clickhouse_logs:/var/log/clickhouse-server
@@ -240,7 +247,7 @@ services:
     command: server /data --console-address ":9001"
     environment:
       MINIO_ROOT_USER: minio
-      MINIO_ROOT_PASSWORD: miniosecret
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:?set MINIO_ROOT_PASSWORD in .env}
     ports:
       - "9090:9000"
       - "9091:9001"
@@ -264,31 +271,31 @@ services:
       NODE_ENV: production
       DATABASE_URL: postgresql://langfuse:langfusepassword@langfuse-db:5432/langfuse
       NEXTAUTH_URL: http://localhost:3010
-      NEXTAUTH_SECRET: 4q4fITEnw2FbpivJgqHOxx+Ymb7jsK0QFGNwuCV1gEA=
+      NEXTAUTH_SECRET: ${NEXTAUTH_SECRET:?set NEXTAUTH_SECRET in .env}
       SALT: d4HGcObj1lbDw0ItqKeH+VOWICVYoHDyuGyPE1vFAX8=
-      ENCRYPTION_KEY: 7b1d118151ac7a7f8659ede465d9e95f1fa3ca4d5258f740a56aef0984f415db
+      ENCRYPTION_KEY: ${ENCRYPTION_KEY:?set ENCRYPTION_KEY in .env}
       TELEMETRY_ENABLED: "false"
       CLICKHOUSE_URL: http://langfuse-clickhouse:8123
       CLICKHOUSE_MIGRATION_URL: clickhouse://langfuse-clickhouse:9000
       CLICKHOUSE_USER: clickhouse
-      CLICKHOUSE_PASSWORD: clickhousepassword
+      CLICKHOUSE_PASSWORD: ${CLICKHOUSE_PASSWORD:?set CLICKHOUSE_PASSWORD in .env}
       CLICKHOUSE_DB: default
       CLICKHOUSE_CLUSTER_ENABLED: "false"
       REDIS_HOST: langfuse-redis
       REDIS_PORT: 6379
       REDIS_AUTH: langfuseredissecret
       LANGFUSE_S3_EVENT_UPLOAD_BUCKET: langfuse
-      LANGFUSE_S3_EVENT_UPLOAD_ACCESS_KEY_ID: minio
-      LANGFUSE_S3_EVENT_UPLOAD_SECRET_ACCESS_KEY: miniosecret
+      LANGFUSE_S3_EVENT_UPLOAD_ACCESS_KEY_ID: ${LANGFUSE_S3_EVENT_UPLOAD_ACCESS_KEY_ID:?set LANGFUSE_S3_EVENT_UPLOAD_ACCESS_KEY_ID in .env}
+      LANGFUSE_S3_EVENT_UPLOAD_SECRET_ACCESS_KEY: ${LANGFUSE_S3_EVENT_UPLOAD_SECRET_ACCESS_KEY:?set LANGFUSE_S3_EVENT_UPLOAD_SECRET_ACCESS_KEY in .env}
       LANGFUSE_S3_EVENT_UPLOAD_ENDPOINT: http://langfuse-minio:9000
       LANGFUSE_S3_EVENT_UPLOAD_FORCE_PATH_STYLE: "true"
       LANGFUSE_INIT_ORG_NAME: "ADPA"
       LANGFUSE_INIT_PROJECT_NAME: "ADPA Main"
-      LANGFUSE_INIT_PROJECT_PUBLIC_KEY: "pk-lf-5fc3bd74-750d-4ab7-9560-ed085e2671fb"
-      LANGFUSE_INIT_PROJECT_SECRET_KEY: "sk-lf-a25cc92d-8320-47b0-a554-4e60d8e1f12f"
+      LANGFUSE_INIT_PROJECT_PUBLIC_KEY: ${LANGFUSE_INIT_PROJECT_PUBLIC_KEY:?set LANGFUSE_INIT_PROJECT_PUBLIC_KEY in .env}
+      LANGFUSE_INIT_PROJECT_SECRET_KEY: ${LANGFUSE_INIT_PROJECT_SECRET_KEY:?set LANGFUSE_INIT_PROJECT_SECRET_KEY in .env}
       LANGFUSE_INIT_USER_EMAIL: "admin@adpa.local"
       LANGFUSE_INIT_USER_NAME: "ADPA Admin"
-      LANGFUSE_INIT_USER_PASSWORD: "adpapassword123"
+      LANGFUSE_INIT_USER_PASSWORD: ${LANGFUSE_INIT_USER_PASSWORD:?set LANGFUSE_INIT_USER_PASSWORD in .env}
     depends_on:
       langfuse-db:
         condition: service_healthy
@@ -310,24 +317,24 @@ services:
       DATABASE_URL: postgresql://langfuse:langfusepassword@langfuse-db:5432/langfuse
       NEXTAUTH_URL: http://localhost:3010
       SALT: d4HGcObj1lbDw0ItqKeH+VOWICVYoHDyuGyPE1vFAX8=
-      ENCRYPTION_KEY: 7b1d118151ac7a7f8659ede465d9e95f1fa3ca4d5258f740a56aef0984f415db
+      ENCRYPTION_KEY: ${ENCRYPTION_KEY:?set ENCRYPTION_KEY in .env}
       TELEMETRY_ENABLED: "false"
       CLICKHOUSE_URL: http://langfuse-clickhouse:8123
       CLICKHOUSE_MIGRATION_URL: clickhouse://langfuse-clickhouse:9000
       CLICKHOUSE_USER: clickhouse
-      CLICKHOUSE_PASSWORD: clickhousepassword
+      CLICKHOUSE_PASSWORD: ${CLICKHOUSE_PASSWORD:?set CLICKHOUSE_PASSWORD in .env}
       CLICKHOUSE_DB: default
       CLICKHOUSE_CLUSTER_ENABLED: "false"
       REDIS_HOST: langfuse-redis
       REDIS_PORT: 6379
       REDIS_AUTH: langfuseredissecret
       LANGFUSE_S3_EVENT_UPLOAD_BUCKET: langfuse
-      LANGFUSE_S3_EVENT_UPLOAD_ACCESS_KEY_ID: minio
-      LANGFUSE_S3_EVENT_UPLOAD_SECRET_ACCESS_KEY: miniosecret
+      LANGFUSE_S3_EVENT_UPLOAD_ACCESS_KEY_ID: ${LANGFUSE_S3_EVENT_UPLOAD_ACCESS_KEY_ID:?set LANGFUSE_S3_EVENT_UPLOAD_ACCESS_KEY_ID in .env}
+      LANGFUSE_S3_EVENT_UPLOAD_SECRET_ACCESS_KEY: ${LANGFUSE_S3_EVENT_UPLOAD_SECRET_ACCESS_KEY:?set LANGFUSE_S3_EVENT_UPLOAD_SECRET_ACCESS_KEY in .env}
       LANGFUSE_S3_EVENT_UPLOAD_ENDPOINT: http://langfuse-minio:9000
       LANGFUSE_S3_EVENT_UPLOAD_FORCE_PATH_STYLE: "true"
-      LANGFUSE_INIT_PROJECT_PUBLIC_KEY: "pk-lf-7d728ad3-fa0d-4347-9d40-9df1d1acef59"
-      LANGFUSE_INIT_PROJECT_SECRET_KEY: "sk-lf-cb00b915-01d8-408b-b731-08d4fbdc350e"
+      LANGFUSE_INIT_PROJECT_PUBLIC_KEY: ${LANGFUSE_INIT_PROJECT_PUBLIC_KEY:?set LANGFUSE_INIT_PROJECT_PUBLIC_KEY in .env}
+      LANGFUSE_INIT_PROJECT_SECRET_KEY: ${LANGFUSE_INIT_PROJECT_SECRET_KEY:?set LANGFUSE_INIT_PROJECT_SECRET_KEY in .env}
     depends_on:
       langfuse-db:
         condition: service_healthy

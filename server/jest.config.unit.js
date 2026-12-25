@@ -29,6 +29,7 @@ module.exports = {
     '**/__tests__/services/risk-null-severity.test.ts',
     '**/__tests__/services/jobs/AIGenerationJobService.test.ts',
     '**/__tests__/services/jobs/enqueueEntityPersistence.test.ts',
+    '**/__tests__/services/jobs/queue/*.test.ts',
     '**/__tests__/contexts/adapters/jiraAdapter.test.ts',
     '**/__tests__/contexts/adapters/confluenceAdapter.test.ts',
     '**/__tests__/utils/pdfGenerator.test.ts',
@@ -41,6 +42,9 @@ module.exports = {
   ],
   setupFilesAfterEnv: ['<rootDir>/src/__tests__/unitSetup.ts'],
   testTimeout: 30000,
+  // The default babel provider crashes: test-exclude@6 needs glob@7, but the root
+  // package.json overrides glob to >=10.5.0.
+  coverageProvider: 'v8',
   moduleNameMapper: {
     '^@/lib/(.*)$': '<rootDir>/../lib/$1',
     '^@/types/(.*)$': '<rootDir>/../types/$1',

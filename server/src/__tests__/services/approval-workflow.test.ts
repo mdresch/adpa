@@ -344,4 +344,68 @@ describe('Approval Workflow Service', () => {
       expect(result.rows[0].status).toBe('expired')
     })
   })
+
+  describe('registerDocumentApproval', () => {
+    let testDocId: string
+
+    beforeEach(async () => {
+      const docResult = await pool.query(
+        `INSERT INTO documents (project_id, name, content, status, created_by)
+         VALUES ($1, 'Generated Test Doc', 'Test content', 'draft', $2)
+         RETURNING id`,
+        [testProjectId, testUserId]
+      )
+      testDocId = docResult.rows[0].id
+      await pool.query('DELETE FROM approval_requests WHERE change_request_id = $1', [testDocId])
+    })
+
+    it('should register approval using seeded document_approval workflow, set pending_approval, and be idempotent', async () => {
+      const dueDate = '2026-12-31'
+      await approvalWorkflowService.registerDocumentApproval(
+        testProjectId,
+        testDocId,
+        'Generated Test Doc',
+        {
+          author_id: testUserId,
+          reviewers: [testUserId],
+          due_date: dueDate,
+          framework: 'PMBOK 7'
+        }
+      )
+
+      const reqResult = await pool.query(
+        `SELECT id, request_type, status, sla_deadline FROM approval_requests WHERE change_request_id = $1`,
+        [testDocId]
+      )
+      expect(reqResult.rows.length).toBe(1)
+      expect(reqResult.rows[0].request_type).toBe('document_approval')
+      expect(reqResult.rows[0].status).toBe('pending')
+
+      const steps = await approvalWorkflowService.getApprovalSteps(reqResult.rows[0].id)
+      expect(steps.length).toBe(1)
+      expect(steps[0].approver_user_id).toBe(testUserId)
+
+      const docResult = await pool.query('SELECT status FROM documents WHERE id = $1', [testDocId])
+      expect(docResult.rows[0].status).toBe('pending_approval')
+
+      // Idempotency: second call should not create a duplicate pending request
+      await approvalWorkflowService.registerDocumentApproval(
+        testProjectId,
+        testDocId,
+        'Generated Test Doc',
+        {
+          author_id: testUserId,
+          reviewers: [testUserId],
+          due_date: dueDate,
+          framework: 'PMBOK 7'
+        }
+      )
+
+      const reqAfterSecondCall = await pool.query(
+        `SELECT id FROM approval_requests WHERE change_request_id = $1`,
+        [testDocId]
+      )
+      expect(reqAfterSecondCall.rows.length).toBe(1)
+    })
+  })
 })

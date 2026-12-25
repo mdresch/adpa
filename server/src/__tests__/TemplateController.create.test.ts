@@ -38,8 +38,16 @@ jest.mock('../services/templateAnalyticsService', () => ({
   },
 }));
 
+jest.mock('../services/templateAuditService', () => ({
+  templateAuditService: {
+    createPendingAudit: jest.fn().mockResolvedValue('audit-1'),
+    runAudit: jest.fn().mockResolvedValue(undefined),
+  },
+}));
+
 const { TemplateController } = require('../modules/templates/TemplateController');
 const TemplateAnalyticsService = require('../services/templateAnalyticsService').default;
+const { templateAuditService } = require('../services/templateAuditService');
 const { trackActivity } = require('../middleware/analyticsMiddleware');
 
 describe('TemplateController.create', () => {
@@ -89,9 +97,16 @@ describe('TemplateController.create', () => {
     expect(trackActivity.createTemplate).toHaveBeenCalledWith(
       'user-1',
       'template-1',
+      'New template',
       expect.objectContaining({
         name: 'New template',
       }),
+    );
+    await new Promise(resolve => setImmediate(resolve));
+    expect(templateAuditService.createPendingAudit).toHaveBeenCalledWith('template-1', 'lifecycle', 1);
+    expect(templateAuditService.runAudit).toHaveBeenCalledWith(
+      'audit-1',
+      expect.objectContaining({ id: 'template-1' }),
     );
     expect(res.status).toHaveBeenCalledWith(201);
     expect(next).not.toHaveBeenCalled();
