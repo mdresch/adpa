@@ -316,6 +316,24 @@ export function GenerateDocumentDialog({
                 </div>
               </div>
             )}
+            <div className="flex items-center space-x-2 pt-2">
+              <input
+                id="single-prompt-mode"
+                type="checkbox"
+                checked={Boolean((form.metadata as any)?.singlePrompt)}
+                onChange={(e) =>
+                  onFormChange({
+                    ...form,
+                    metadata: { ...form.metadata, singlePrompt: e.target.checked } as any,
+                  })
+                }
+                disabled={generating}
+                className="h-4 w-4 rounded border-gray-300"
+              />
+              <Label htmlFor="single-prompt-mode" className="text-sm font-normal cursor-pointer">
+                Single-prompt fast mode (1 LLM call, skips multi-step planning)
+              </Label>
+            </div>
           </div>
           
           <DialogFooter>

@@ -95,6 +95,31 @@ describe('TemplateAuditsPanel', () => {
         screen.getByText('PMBOK: Risk register - Add explicit mitigation owners. (major)'),
       ).toBeInTheDocument()
     })
+    expect(mockGet).toHaveBeenCalledWith('/templates/template-1/audits')
+  })
+
+  it('renders AUDITING badge for processing audits and triggers audits via /templates', async () => {
+    mockGet.mockResolvedValue({
+      audits: [
+        {
+          ...completedAudit,
+          id: 'audit-processing',
+          status: 'processing',
+          verdict: null,
+          overall_score: null,
+        },
+      ],
+    })
+    mockPost.mockResolvedValue({ audit_id: 'audit-2' })
+
+    render(<TemplateAuditsPanel templateId="template-1" />)
+
+    expect(await screen.findByText('AUDITING')).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: /trigger audit/i }))
+
+    await waitFor(() => {
+      expect(mockPost).toHaveBeenCalledWith('/templates/template-1/audit')
+    })
   })
 
 })

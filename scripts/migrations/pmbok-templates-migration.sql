@@ -7,11 +7,12 @@
 
 INSERT INTO templates (
     id, name, description, framework, category, content, variables, is_public, created_by
-) VALUES (
+)
+SELECT
     gen_random_uuid(),
     'Project Integration Management Plan',
     'Comprehensive project integration management plan covering project charter, project management plan, and integrated change control processes',
-    'PMBOK',
+    'PMBOK 7',
     'Integration Management',
     '{
         "sections": [
@@ -55,82 +56,190 @@ INSERT INTO templates (
         }
     }',
     '[
-        {
-            "name": "project_name",
-            "type": "text",
-            "required": true,
-            "description": "Name of the project"
-        },
-        {
-            "name": "project_manager",
-            "type": "text",
-            "required": true,
-            "description": "Name of the project manager"
-        },
-        {
-            "name": "project_sponsor",
-            "type": "text",
-            "required": true,
-            "description": "Name of the project sponsor"
-        },
-        {
-            "name": "project_start_date",
-            "type": "date",
-            "required": true,
-            "description": "Project start date"
-        },
-        {
-            "name": "project_end_date",
-            "type": "date",
-            "required": true,
-            "description": "Project end date"
-        },
-        {
-            "name": "key_objectives",
-            "type": "array",
-            "required": true,
-            "description": "Array of key project objectives"
-        },
-        {
-            "name": "project_purpose",
-            "type": "text",
-            "required": true,
-            "description": "Purpose and justification for the project"
-        },
-        {
-            "name": "project_objectives",
-            "type": "array",
-            "required": true,
-            "description": "Array of project objectives with name and description"
-        },
-        {
-            "name": "success_criteria",
-            "type": "text",
-            "required": true,
-            "description": "Criteria for project success"
-        },
-        {
-            "name": "high_level_requirements",
-            "type": "array",
-            "required": true,
-            "description": "High-level project requirements"
-        },
-        {
-            "name": "assumptions",
-            "type": "array",
-            "required": true,
-            "description": "Project assumptions"
-        },
-        {
-            "name": "constraints",
-            "type": "array",
-            "required": true,
-            "description": "Project constraints"
-        }
+            {
+                    "name": "project_name",
+                    "type": "text",
+                    "required": true,
+                    "description": "Name of the project"
+            },
+            {
+                    "name": "project_manager",
+                    "type": "text",
+                    "required": true,
+                    "description": "Name of the project manager"
+            },
+            {
+                    "name": "project_sponsor",
+                    "type": "text",
+                    "required": true,
+                    "description": "Name of the project sponsor"
+            },
+            {
+                    "name": "project_start_date",
+                    "type": "date",
+                    "required": true,
+                    "description": "Project start date"
+            },
+            {
+                    "name": "project_end_date",
+                    "type": "date",
+                    "required": true,
+                    "description": "Project end date"
+            },
+            {
+                    "name": "key_objectives",
+                    "type": "array",
+                    "required": true,
+                    "description": "Array of key project objectives"
+            },
+            {
+                    "name": "project_purpose",
+                    "type": "text",
+                    "required": true,
+                    "description": "Purpose and justification for the project"
+            },
+            {
+                    "name": "project_objectives",
+                    "type": "array",
+                    "required": true,
+                    "description": "Array of project objectives with name and description"
+            },
+            {
+                    "name": "success_criteria",
+                    "type": "text",
+                    "required": true,
+                    "description": "Criteria for project success"
+            },
+            {
+                    "name": "high_level_requirements",
+                    "type": "array",
+                    "required": true,
+                    "description": "High-level project requirements"
+            },
+            {
+                    "name": "assumptions",
+                    "type": "array",
+                    "required": true,
+                    "description": "Project assumptions"
+            },
+            {
+                    "name": "constraints",
+                    "type": "array",
+                    "required": true,
+                    "description": "Project constraints"
+            },
+            {
+                    "name": "scope_management_plan",
+                    "type": "text",
+                    "required": true,
+                    "description": "Scope Management Plan"
+            },
+            {
+                    "name": "schedule_management_plan",
+                    "type": "text",
+                    "required": true,
+                    "description": "Schedule Management Plan"
+            },
+            {
+                    "name": "cost_management_plan",
+                    "type": "text",
+                    "required": true,
+                    "description": "Cost Management Plan"
+            },
+            {
+                    "name": "quality_management_plan",
+                    "type": "text",
+                    "required": true,
+                    "description": "Quality Management Plan"
+            },
+            {
+                    "name": "resource_management_plan",
+                    "type": "text",
+                    "required": true,
+                    "description": "Resource Management Plan"
+            },
+            {
+                    "name": "communications_management_plan",
+                    "type": "text",
+                    "required": true,
+                    "description": "Communications Management Plan"
+            },
+            {
+                    "name": "risk_management_plan",
+                    "type": "text",
+                    "required": true,
+                    "description": "Risk Management Plan"
+            },
+            {
+                    "name": "procurement_management_plan",
+                    "type": "text",
+                    "required": true,
+                    "description": "Procurement Management Plan"
+            },
+            {
+                    "name": "stakeholder_engagement_plan",
+                    "type": "text",
+                    "required": true,
+                    "description": "Stakeholder Engagement Plan"
+            },
+            {
+                    "name": "change_control_process",
+                    "type": "text",
+                    "required": true,
+                    "description": "Change Control Process"
+            },
+            {
+                    "name": "ccb_members",
+                    "type": "array",
+                    "required": true,
+                    "description": "Ccb Members"
+            },
+            {
+                    "name": "change_request_forms",
+                    "type": "text",
+                    "required": true,
+                    "description": "Change Request Forms"
+            },
+            {
+                    "name": "change_impact_assessment",
+                    "type": "text",
+                    "required": true,
+                    "description": "Change Impact Assessment"
+            },
+            {
+                    "name": "change_approval_criteria",
+                    "type": "array",
+                    "required": true,
+                    "description": "Change Approval Criteria"
+            },
+            {
+                    "name": "performance_measurement",
+                    "type": "text",
+                    "required": true,
+                    "description": "Performance Measurement"
+            },
+            {
+                    "name": "work_performance_data_collection",
+                    "type": "text",
+                    "required": true,
+                    "description": "Work Performance Data Collection"
+            },
+            {
+                    "name": "performance_reporting",
+                    "type": "text",
+                    "required": true,
+                    "description": "Performance Reporting"
+            },
+            {
+                    "name": "corrective_actions",
+                    "type": "text",
+                    "required": true,
+                    "description": "Corrective Actions"
+            }
     ]',
     true,
-    (SELECT id FROM users WHERE email = 'admin@adpa.com' LIMIT 1)
-);
+    (SELECT id FROM users WHERE email = 'admin@adpa.com' LIMIT 1)
+WHERE NOT EXISTS (SELECT 1 FROM templates WHERE name = 'Project Integration Management Plan');
 
 -- ============================================================================
 -- PMBOK KNOWLEDGE AREA 2: PROJECT SCOPE MANAGEMENT
@@ -138,11 +247,12 @@ INSERT INTO templates (
 
 INSERT INTO templates (
     id, name, description, framework, category, content, variables, is_public, created_by
-) VALUES (
+)
+SELECT
     gen_random_uuid(),
     'Project Scope Management Plan',
     'Comprehensive scope management plan covering requirements collection, scope definition, WBS creation, and scope validation',
-    'PMBOK',
+    'PMBOK 7',
     'Scope Management',
     '{
         "sections": [
@@ -192,88 +302,154 @@ INSERT INTO templates (
         }
     }',
     '[
-        {
-            "name": "project_name",
-            "type": "text",
-            "required": true,
-            "description": "Name of the project"
-        },
-        {
-            "name": "project_manager",
-            "type": "text",
-            "required": true,
-            "description": "Name of the project manager"
-        },
-        {
-            "name": "scope_management_approach",
-            "type": "text",
-            "required": true,
-            "description": "Approach to scope management"
-        },
-        {
-            "name": "scope_objectives",
-            "type": "array",
-            "required": true,
-            "description": "Scope management objectives"
-        },
-        {
-            "name": "requirements_collection_process",
-            "type": "text",
-            "required": true,
-            "description": "Process for collecting requirements"
-        },
-        {
-            "name": "functional_requirements",
-            "type": "array",
-            "required": true,
-            "description": "Functional requirements"
-        },
-        {
-            "name": "non_functional_requirements",
-            "type": "array",
-            "required": true,
-            "description": "Non-functional requirements"
-        },
-        {
-            "name": "business_requirements",
-            "type": "array",
-            "required": true,
-            "description": "Business requirements"
-        },
-        {
-            "name": "technical_requirements",
-            "type": "array",
-            "required": true,
-            "description": "Technical requirements"
-        },
-        {
-            "name": "project_scope_statement",
-            "type": "text",
-            "required": true,
-            "description": "Project scope statement"
-        },
-        {
-            "name": "product_scope_description",
-            "type": "text",
-            "required": true,
-            "description": "Product scope description"
-        },
-        {
-            "name": "deliverables",
-            "type": "array",
-            "required": true,
-            "description": "Project deliverables"
-        },
-        {
-            "name": "exclusions",
-            "type": "array",
-            "required": true,
-            "description": "What is excluded from scope"
-        }
+            {
+                    "name": "project_name",
+                    "type": "text",
+                    "required": true,
+                    "description": "Name of the project"
+            },
+            {
+                    "name": "project_manager",
+                    "type": "text",
+                    "required": true,
+                    "description": "Name of the project manager"
+            },
+            {
+                    "name": "scope_management_approach",
+                    "type": "text",
+                    "required": true,
+                    "description": "Approach to scope management"
+            },
+            {
+                    "name": "scope_objectives",
+                    "type": "array",
+                    "required": true,
+                    "description": "Scope management objectives"
+            },
+            {
+                    "name": "requirements_collection_process",
+                    "type": "text",
+                    "required": true,
+                    "description": "Process for collecting requirements"
+            },
+            {
+                    "name": "functional_requirements",
+                    "type": "array",
+                    "required": true,
+                    "description": "Functional requirements"
+            },
+            {
+                    "name": "non_functional_requirements",
+                    "type": "array",
+                    "required": true,
+                    "description": "Non-functional requirements"
+            },
+            {
+                    "name": "business_requirements",
+                    "type": "array",
+                    "required": true,
+                    "description": "Business requirements"
+            },
+            {
+                    "name": "technical_requirements",
+                    "type": "array",
+                    "required": true,
+                    "description": "Technical requirements"
+            },
+            {
+                    "name": "project_scope_statement",
+                    "type": "text",
+                    "required": true,
+                    "description": "Project scope statement"
+            },
+            {
+                    "name": "product_scope_description",
+                    "type": "text",
+                    "required": true,
+                    "description": "Product scope description"
+            },
+            {
+                    "name": "deliverables",
+                    "type": "array",
+                    "required": true,
+                    "description": "Project deliverables"
+            },
+            {
+                    "name": "exclusions",
+                    "type": "array",
+                    "required": true,
+                    "description": "What is excluded from scope"
+            },
+            {
+                    "name": "wbs_overview",
+                    "type": "text",
+                    "required": true,
+                    "description": "Wbs Overview"
+            },
+            {
+                    "name": "wbs_levels",
+                    "type": "text",
+                    "required": true,
+                    "description": "Wbs Levels"
+            },
+            {
+                    "name": "wbs_dictionary",
+                    "type": "array",
+                    "required": true,
+                    "description": "Wbs Dictionary"
+            },
+            {
+                    "name": "validation_process",
+                    "type": "text",
+                    "required": true,
+                    "description": "Validation Process"
+            },
+            {
+                    "name": "acceptance_criteria",
+                    "type": "array",
+                    "required": true,
+                    "description": "Acceptance Criteria"
+            },
+            {
+                    "name": "validation_methods",
+                    "type": "array",
+                    "required": true,
+                    "description": "Validation Methods"
+            },
+            {
+                    "name": "sign_off_requirements",
+                    "type": "text",
+                    "required": true,
+                    "description": "Sign Off Requirements"
+            },
+            {
+                    "name": "scope_change_control_process",
+                    "type": "text",
+                    "required": true,
+                    "description": "Scope Change Control Process"
+            },
+            {
+                    "name": "scope_creep_prevention",
+                    "type": "text",
+                    "required": true,
+                    "description": "Scope Creep Prevention"
+            },
+            {
+                    "name": "variance_analysis",
+                    "type": "text",
+                    "required": true,
+                    "description": "Variance Analysis"
+            },
+            {
+                    "name": "corrective_actions",
+                    "type": "text",
+                    "required": true,
+                    "description": "Corrective Actions"
+            }
     ]',
     true,
-    (SELECT id FROM users WHERE email = 'admin@adpa.com' LIMIT 1)
-);
+    (SELECT id FROM users WHERE email = 'admin@adpa.com' LIMIT 1)
+WHERE NOT EXISTS (SELECT 1 FROM templates WHERE name = 'Project Scope Management Plan');
 
 -- ============================================================================
 -- PMBOK KNOWLEDGE AREA 3: PROJECT SCHEDULE MANAGEMENT
@@ -281,11 +457,12 @@ INSERT INTO templates (
 
 INSERT INTO templates (
     id, name, description, framework, category, content, variables, is_public, created_by
-) VALUES (
+)
+SELECT
     gen_random_uuid(),
     'Project Schedule Management Plan',
     'Comprehensive schedule management plan covering activity definition, sequencing, duration estimation, and schedule development',
-    'PMBOK',
+    'PMBOK 7',
     'Schedule Management',
     '{
         "sections": [
@@ -335,88 +512,136 @@ INSERT INTO templates (
         }
     }',
     '[
-        {
-            "name": "project_name",
-            "type": "text",
-            "required": true,
-            "description": "Name of the project"
-        },
-        {
-            "name": "project_manager",
-            "type": "text",
-            "required": true,
-            "description": "Name of the project manager"
-        },
-        {
-            "name": "schedule_management_approach",
-            "type": "text",
-            "required": true,
-            "description": "Approach to schedule management"
-        },
-        {
-            "name": "schedule_objectives",
-            "type": "array",
-            "required": true,
-            "description": "Schedule management objectives"
-        },
-        {
-            "name": "activity_identification_process",
-            "type": "text",
-            "required": true,
-            "description": "Process for identifying activities"
-        },
-        {
-            "name": "activities",
-            "type": "array",
-            "required": true,
-            "description": "List of project activities"
-        },
-        {
-            "name": "sequencing_approach",
-            "type": "text",
-            "required": true,
-            "description": "Approach to activity sequencing"
-        },
-        {
-            "name": "mandatory_dependencies",
-            "type": "array",
-            "required": true,
-            "description": "Mandatory dependencies between activities"
-        },
-        {
-            "name": "discretionary_dependencies",
-            "type": "array",
-            "required": true,
-            "description": "Discretionary dependencies between activities"
-        },
-        {
-            "name": "external_dependencies",
-            "type": "array",
-            "required": true,
-            "description": "External dependencies"
-        },
-        {
-            "name": "estimation_approach",
-            "type": "text",
-            "required": true,
-            "description": "Approach to duration estimation"
-        },
-        {
-            "name": "estimation_techniques",
-            "type": "array",
-            "required": true,
-            "description": "Estimation techniques to be used"
-        },
-        {
-            "name": "duration_estimates",
-            "type": "array",
-            "required": true,
-            "description": "Duration estimates for activities"
-        }
+            {
+                    "name": "project_name",
+                    "type": "text",
+                    "required": true,
+                    "description": "Name of the project"
+            },
+            {
+                    "name": "project_manager",
+                    "type": "text",
+                    "required": true,
+                    "description": "Name of the project manager"
+            },
+            {
+                    "name": "schedule_management_approach",
+                    "type": "text",
+                    "required": true,
+                    "description": "Approach to schedule management"
+            },
+            {
+                    "name": "schedule_objectives",
+                    "type": "array",
+                    "required": true,
+                    "description": "Schedule management objectives"
+            },
+            {
+                    "name": "activity_identification_process",
+                    "type": "text",
+                    "required": true,
+                    "description": "Process for identifying activities"
+            },
+            {
+                    "name": "activities",
+                    "type": "array",
+                    "required": true,
+                    "description": "List of project activities"
+            },
+            {
+                    "name": "sequencing_approach",
+                    "type": "text",
+                    "required": true,
+                    "description": "Approach to activity sequencing"
+            },
+            {
+                    "name": "mandatory_dependencies",
+                    "type": "array",
+                    "required": true,
+                    "description": "Mandatory dependencies between activities"
+            },
+            {
+                    "name": "discretionary_dependencies",
+                    "type": "array",
+                    "required": true,
+                    "description": "Discretionary dependencies between activities"
+            },
+            {
+                    "name": "external_dependencies",
+                    "type": "array",
+                    "required": true,
+                    "description": "External dependencies"
+            },
+            {
+                    "name": "estimation_approach",
+                    "type": "text",
+                    "required": true,
+                    "description": "Approach to duration estimation"
+            },
+            {
+                    "name": "estimation_techniques",
+                    "type": "array",
+                    "required": true,
+                    "description": "Estimation techniques to be used"
+            },
+            {
+                    "name": "duration_estimates",
+                    "type": "array",
+                    "required": true,
+                    "description": "Duration estimates for activities"
+            },
+            {
+                    "name": "schedule_development_process",
+                    "type": "text",
+                    "required": true,
+                    "description": "Schedule Development Process"
+            },
+            {
+                    "name": "critical_path_analysis",
+                    "type": "text",
+                    "required": true,
+                    "description": "Critical Path Analysis"
+            },
+            {
+                    "name": "schedule_baseline",
+                    "type": "text",
+                    "required": true,
+                    "description": "Schedule Baseline"
+            },
+            {
+                    "name": "milestones",
+                    "type": "array",
+                    "required": true,
+                    "description": "Milestones"
+            },
+            {
+                    "name": "schedule_control_process",
+                    "type": "text",
+                    "required": true,
+                    "description": "Schedule Control Process"
+            },
+            {
+                    "name": "performance_measurement",
+                    "type": "text",
+                    "required": true,
+                    "description": "Performance Measurement"
+            },
+            {
+                    "name": "variance_analysis",
+                    "type": "text",
+                    "required": true,
+                    "description": "Variance Analysis"
+            },
+            {
+                    "name": "corrective_actions",
+                    "type": "text",
+                    "required": true,
+                    "description": "Corrective Actions"
+            }
     ]',
     true,
-    (SELECT id FROM users WHERE email = 'admin@adpa.com' LIMIT 1)
-);
+    (SELECT id FROM users WHERE email = 'admin@adpa.com' LIMIT 1)
+WHERE NOT EXISTS (SELECT 1 FROM templates WHERE name = 'Project Schedule Management Plan');
 
 -- ============================================================================
 -- PMBOK KNOWLEDGE AREA 4: PROJECT COST MANAGEMENT
@@ -424,11 +649,12 @@ INSERT INTO templates (
 
 INSERT INTO templates (
     id, name, description, framework, category, content, variables, is_public, created_by
-) VALUES (
+)
+SELECT
     gen_random_uuid(),
     'Project Cost Management Plan',
     'Comprehensive cost management plan covering cost estimation, budgeting, and cost control processes',
-    'PMBOK',
+    'PMBOK 7',
     'Cost Management',
     '{
         "sections": [
@@ -466,88 +692,124 @@ INSERT INTO templates (
         }
     }',
     '[
-        {
-            "name": "project_name",
-            "type": "text",
-            "required": true,
-            "description": "Name of the project"
-        },
-        {
-            "name": "project_manager",
-            "type": "text",
-            "required": true,
-            "description": "Name of the project manager"
-        },
-        {
-            "name": "cost_management_approach",
-            "type": "text",
-            "required": true,
-            "description": "Approach to cost management"
-        },
-        {
-            "name": "cost_objectives",
-            "type": "array",
-            "required": true,
-            "description": "Cost management objectives"
-        },
-        {
-            "name": "estimation_approach",
-            "type": "text",
-            "required": true,
-            "description": "Approach to cost estimation"
-        },
-        {
-            "name": "estimation_techniques",
-            "type": "array",
-            "required": true,
-            "description": "Cost estimation techniques"
-        },
-        {
-            "name": "direct_costs",
-            "type": "array",
-            "required": true,
-            "description": "Direct cost categories"
-        },
-        {
-            "name": "indirect_costs",
-            "type": "array",
-            "required": true,
-            "description": "Indirect cost categories"
-        },
-        {
-            "name": "contingency_reserve",
-            "type": "text",
-            "required": true,
-            "description": "Contingency reserve amount and basis"
-        },
-        {
-            "name": "management_reserve",
-            "type": "text",
-            "required": true,
-            "description": "Management reserve amount and basis"
-        },
-        {
-            "name": "budget_development_process",
-            "type": "text",
-            "required": true,
-            "description": "Process for developing the budget"
-        },
-        {
-            "name": "cost_baseline",
-            "type": "text",
-            "required": true,
-            "description": "Cost baseline information"
-        },
-        {
-            "name": "funding_requirements",
-            "type": "array",
-            "required": true,
-            "description": "Funding requirements by period"
-        }
+            {
+                    "name": "project_name",
+                    "type": "text",
+                    "required": true,
+                    "description": "Name of the project"
+            },
+            {
+                    "name": "project_manager",
+                    "type": "text",
+                    "required": true,
+                    "description": "Name of the project manager"
+            },
+            {
+                    "name": "cost_management_approach",
+                    "type": "text",
+                    "required": true,
+                    "description": "Approach to cost management"
+            },
+            {
+                    "name": "cost_objectives",
+                    "type": "array",
+                    "required": true,
+                    "description": "Cost management objectives"
+            },
+            {
+                    "name": "estimation_approach",
+                    "type": "text",
+                    "required": true,
+                    "description": "Approach to cost estimation"
+            },
+            {
+                    "name": "estimation_techniques",
+                    "type": "array",
+                    "required": true,
+                    "description": "Cost estimation techniques"
+            },
+            {
+                    "name": "direct_costs",
+                    "type": "array",
+                    "required": true,
+                    "description": "Direct cost categories"
+            },
+            {
+                    "name": "indirect_costs",
+                    "type": "array",
+                    "required": true,
+                    "description": "Indirect cost categories"
+            },
+            {
+                    "name": "contingency_reserve",
+                    "type": "text",
+                    "required": true,
+                    "description": "Contingency reserve amount and basis"
+            },
+            {
+                    "name": "management_reserve",
+                    "type": "text",
+                    "required": true,
+                    "description": "Management reserve amount and basis"
+            },
+            {
+                    "name": "budget_development_process",
+                    "type": "text",
+                    "required": true,
+                    "description": "Process for developing the budget"
+            },
+            {
+                    "name": "cost_baseline",
+                    "type": "text",
+                    "required": true,
+                    "description": "Cost baseline information"
+            },
+            {
+                    "name": "funding_requirements",
+                    "type": "array",
+                    "required": true,
+                    "description": "Funding requirements by period"
+            },
+            {
+                    "name": "cash_flow_projections",
+                    "type": "text",
+                    "required": true,
+                    "description": "Cash Flow Projections"
+            },
+            {
+                    "name": "cost_control_process",
+                    "type": "text",
+                    "required": true,
+                    "description": "Cost Control Process"
+            },
+            {
+                    "name": "performance_measurement",
+                    "type": "text",
+                    "required": true,
+                    "description": "Performance Measurement"
+            },
+            {
+                    "name": "earned_value_management",
+                    "type": "text",
+                    "required": true,
+                    "description": "Earned Value Management"
+            },
+            {
+                    "name": "variance_analysis",
+                    "type": "text",
+                    "required": true,
+                    "description": "Variance Analysis"
+            },
+            {
+                    "name": "corrective_actions",
+                    "type": "text",
+                    "required": true,
+                    "description": "Corrective Actions"
+            }
     ]',
     true,
-    (SELECT id FROM users WHERE email = 'admin@adpa.com' LIMIT 1)
-);
+    (SELECT id FROM users WHERE email = 'admin@adpa.com' LIMIT 1)
+WHERE NOT EXISTS (SELECT 1 FROM templates WHERE name = 'Project Cost Management Plan');
 
 -- ============================================================================
 -- PMBOK KNOWLEDGE AREA 5: PROJECT QUALITY MANAGEMENT
@@ -555,11 +817,12 @@ INSERT INTO templates (
 
 INSERT INTO templates (
     id, name, description, framework, category, content, variables, is_public, created_by
-) VALUES (
+)
+SELECT
     gen_random_uuid(),
     'Project Quality Management Plan',
     'Comprehensive quality management plan covering quality planning, assurance, and control processes',
-    'PMBOK',
+    'PMBOK 7',
     'Quality Management',
     '{
         "sections": [
@@ -597,100 +860,100 @@ INSERT INTO templates (
         }
     }',
     '[
-        {
-            "name": "project_name",
-            "type": "text",
-            "required": true,
-            "description": "Name of the project"
-        },
-        {
-            "name": "project_manager",
-            "type": "text",
-            "required": true,
-            "description": "Name of the project manager"
-        },
-        {
-            "name": "quality_management_approach",
-            "type": "text",
-            "required": true,
-            "description": "Approach to quality management"
-        },
-        {
-            "name": "quality_objectives",
-            "type": "array",
-            "required": true,
-            "description": "Quality objectives"
-        },
-        {
-            "name": "quality_standards",
-            "type": "array",
-            "required": true,
-            "description": "Quality standards to be followed"
-        },
-        {
-            "name": "quality_metrics",
-            "type": "array",
-            "required": true,
-            "description": "Quality metrics and targets"
-        },
-        {
-            "name": "quality_requirements",
-            "type": "array",
-            "required": true,
-            "description": "Quality requirements"
-        },
-        {
-            "name": "assurance_activities",
-            "type": "array",
-            "required": true,
-            "description": "Quality assurance activities"
-        },
-        {
-            "name": "process_audits",
-            "type": "text",
-            "required": true,
-            "description": "Process audit procedures"
-        },
-        {
-            "name": "quality_reviews",
-            "type": "text",
-            "required": true,
-            "description": "Quality review procedures"
-        },
-        {
-            "name": "continuous_improvement",
-            "type": "text",
-            "required": true,
-            "description": "Continuous improvement process"
-        },
-        {
-            "name": "control_activities",
-            "type": "array",
-            "required": true,
-            "description": "Quality control activities"
-        },
-        {
-            "name": "inspection_testing",
-            "type": "text",
-            "required": true,
-            "description": "Inspection and testing procedures"
-        },
-        {
-            "name": "defect_management",
-            "type": "text",
-            "required": true,
-            "description": "Defect management process"
-        },
-        {
-            "name": "corrective_actions",
-            "type": "text",
-            "required": true,
-            "description": "Corrective action process"
-        }
+            {
+                    "name": "project_name",
+                    "type": "text",
+                    "required": true,
+                    "description": "Name of the project"
+            },
+            {
+                    "name": "project_manager",
+                    "type": "text",
+                    "required": true,
+                    "description": "Name of the project manager"
+            },
+            {
+                    "name": "quality_management_approach",
+                    "type": "text",
+                    "required": true,
+                    "description": "Approach to quality management"
+            },
+            {
+                    "name": "quality_objectives",
+                    "type": "array",
+                    "required": true,
+                    "description": "Quality objectives"
+            },
+            {
+                    "name": "quality_standards",
+                    "type": "array",
+                    "required": true,
+                    "description": "Quality standards to be followed"
+            },
+            {
+                    "name": "quality_metrics",
+                    "type": "array",
+                    "required": true,
+                    "description": "Quality metrics and targets"
+            },
+            {
+                    "name": "quality_requirements",
+                    "type": "array",
+                    "required": true,
+                    "description": "Quality requirements"
+            },
+            {
+                    "name": "assurance_activities",
+                    "type": "array",
+                    "required": true,
+                    "description": "Quality assurance activities"
+            },
+            {
+                    "name": "process_audits",
+                    "type": "text",
+                    "required": true,
+                    "description": "Process audit procedures"
+            },
+            {
+                    "name": "quality_reviews",
+                    "type": "text",
+                    "required": true,
+                    "description": "Quality review procedures"
+            },
+            {
+                    "name": "continuous_improvement",
+                    "type": "text",
+                    "required": true,
+                    "description": "Continuous improvement process"
+            },
+            {
+                    "name": "control_activities",
+                    "type": "array",
+                    "required": true,
+                    "description": "Quality control activities"
+            },
+            {
+                    "name": "inspection_testing",
+                    "type": "text",
+                    "required": true,
+                    "description": "Inspection and testing procedures"
+            },
+            {
+                    "name": "defect_management",
+                    "type": "text",
+                    "required": true,
+                    "description": "Defect management process"
+            },
+            {
+                    "name": "corrective_actions",
+                    "type": "text",
+                    "required": true,
+                    "description": "Corrective action process"
+            }
     ]',
     true,
-    (SELECT id FROM users WHERE email = 'admin@adpa.com' LIMIT 1)
-);
+    (SELECT id FROM users WHERE email = 'admin@adpa.com' LIMIT 1)
+WHERE NOT EXISTS (SELECT 1 FROM templates WHERE name = 'Project Quality Management Plan');
 
 -- ============================================================================
 -- PMBOK KNOWLEDGE AREA 6: PROJECT RESOURCE MANAGEMENT
@@ -698,11 +961,12 @@ INSERT INTO templates (
 
 INSERT INTO templates (
     id, name, description, framework, category, content, variables, is_public, created_by
-) VALUES (
+)
+SELECT
     gen_random_uuid(),
     'Project Resource Management Plan',
     'Comprehensive resource management plan covering resource planning, acquisition, development, and management',
-    'PMBOK',
+    'PMBOK 7',
     'Resource Management',
     '{
         "sections": [
@@ -746,100 +1010,124 @@ INSERT INTO templates (
         }
     }',
     '[
-        {
-            "name": "project_name",
-            "type": "text",
-            "required": true,
-            "description": "Name of the project"
-        },
-        {
-            "name": "project_manager",
-            "type": "text",
-            "required": true,
-            "description": "Name of the project manager"
-        },
-        {
-            "name": "resource_management_approach",
-            "type": "text",
-            "required": true,
-            "description": "Approach to resource management"
-        },
-        {
-            "name": "resource_objectives",
-            "type": "array",
-            "required": true,
-            "description": "Resource management objectives"
-        },
-        {
-            "name": "human_resources",
-            "type": "array",
-            "required": true,
-            "description": "Human resource requirements"
-        },
-        {
-            "name": "material_resources",
-            "type": "array",
-            "required": true,
-            "description": "Material resource requirements"
-        },
-        {
-            "name": "equipment_resources",
-            "type": "array",
-            "required": true,
-            "description": "Equipment resource requirements"
-        },
-        {
-            "name": "acquisition_strategy",
-            "type": "text",
-            "required": true,
-            "description": "Resource acquisition strategy"
-        },
-        {
-            "name": "procurement_process",
-            "type": "text",
-            "required": true,
-            "description": "Procurement process"
-        },
-        {
-            "name": "vendor_management",
-            "type": "text",
-            "required": true,
-            "description": "Vendor management approach"
-        },
-        {
-            "name": "contract_management",
-            "type": "text",
-            "required": true,
-            "description": "Contract management process"
-        },
-        {
-            "name": "training_requirements",
-            "type": "array",
-            "required": true,
-            "description": "Training requirements"
-        },
-        {
-            "name": "skill_development",
-            "type": "text",
-            "required": true,
-            "description": "Skill development plan"
-        },
-        {
-            "name": "team_building",
-            "type": "text",
-            "required": true,
-            "description": "Team building activities"
-        },
-        {
-            "name": "performance_management",
-            "type": "text",
-            "required": true,
-            "description": "Performance management process"
-        }
+            {
+                    "name": "project_name",
+                    "type": "text",
+                    "required": true,
+                    "description": "Name of the project"
+            },
+            {
+                    "name": "project_manager",
+                    "type": "text",
+                    "required": true,
+                    "description": "Name of the project manager"
+            },
+            {
+                    "name": "resource_management_approach",
+                    "type": "text",
+                    "required": true,
+                    "description": "Approach to resource management"
+            },
+            {
+                    "name": "resource_objectives",
+                    "type": "array",
+                    "required": true,
+                    "description": "Resource management objectives"
+            },
+            {
+                    "name": "human_resources",
+                    "type": "array",
+                    "required": true,
+                    "description": "Human resource requirements"
+            },
+            {
+                    "name": "material_resources",
+                    "type": "array",
+                    "required": true,
+                    "description": "Material resource requirements"
+            },
+            {
+                    "name": "equipment_resources",
+                    "type": "array",
+                    "required": true,
+                    "description": "Equipment resource requirements"
+            },
+            {
+                    "name": "acquisition_strategy",
+                    "type": "text",
+                    "required": true,
+                    "description": "Resource acquisition strategy"
+            },
+            {
+                    "name": "procurement_process",
+                    "type": "text",
+                    "required": true,
+                    "description": "Procurement process"
+            },
+            {
+                    "name": "vendor_management",
+                    "type": "text",
+                    "required": true,
+                    "description": "Vendor management approach"
+            },
+            {
+                    "name": "contract_management",
+                    "type": "text",
+                    "required": true,
+                    "description": "Contract management process"
+            },
+            {
+                    "name": "training_requirements",
+                    "type": "array",
+                    "required": true,
+                    "description": "Training requirements"
+            },
+            {
+                    "name": "skill_development",
+                    "type": "text",
+                    "required": true,
+                    "description": "Skill development plan"
+            },
+            {
+                    "name": "team_building",
+                    "type": "text",
+                    "required": true,
+                    "description": "Team building activities"
+            },
+            {
+                    "name": "performance_management",
+                    "type": "text",
+                    "required": true,
+                    "description": "Performance management process"
+            },
+            {
+                    "name": "resource_allocation",
+                    "type": "text",
+                    "required": true,
+                    "description": "Resource Allocation"
+            },
+            {
+                    "name": "resource_utilization",
+                    "type": "text",
+                    "required": true,
+                    "description": "Resource Utilization"
+            },
+            {
+                    "name": "performance_monitoring",
+                    "type": "text",
+                    "required": true,
+                    "description": "Performance Monitoring"
+            },
+            {
+                    "name": "resource_optimization",
+                    "type": "text",
+                    "required": true,
+                    "description": "Resource Optimization"
+            }
     ]',
     true,
-    (SELECT id FROM users WHERE email = 'admin@adpa.com' LIMIT 1)
-);
+    (SELECT id FROM users WHERE email = 'admin@adpa.com' LIMIT 1)
+WHERE NOT EXISTS (SELECT 1 FROM templates WHERE name = 'Project Resource Management Plan');
 
 -- ============================================================================
 -- PMBOK KNOWLEDGE AREA 7: PROJECT COMMUNICATIONS MANAGEMENT
@@ -847,11 +1135,12 @@ INSERT INTO templates (
 
 INSERT INTO templates (
     id, name, description, framework, category, content, variables, is_public, created_by
-) VALUES (
+)
+SELECT
     gen_random_uuid(),
     'Project Communications Management Plan',
     'Comprehensive communications management plan covering communication planning, management, and monitoring',
-    'PMBOK',
+    'PMBOK 7',
     'Communications Management',
     '{
         "sections": [
@@ -895,88 +1184,88 @@ INSERT INTO templates (
         }
     }',
     '[
-        {
-            "name": "project_name",
-            "type": "text",
-            "required": true,
-            "description": "Name of the project"
-        },
-        {
-            "name": "project_manager",
-            "type": "text",
-            "required": true,
-            "description": "Name of the project manager"
-        },
-        {
-            "name": "communications_approach",
-            "type": "text",
-            "required": true,
-            "description": "Approach to communications management"
-        },
-        {
-            "name": "communications_objectives",
-            "type": "array",
-            "required": true,
-            "description": "Communications objectives"
-        },
-        {
-            "name": "stakeholders",
-            "type": "array",
-            "required": true,
-            "description": "Stakeholder information"
-        },
-        {
-            "name": "communication_matrix",
-            "type": "array",
-            "required": true,
-            "description": "Communication matrix"
-        },
-        {
-            "name": "communication_channels",
-            "type": "array",
-            "required": true,
-            "description": "Communication channels"
-        },
-        {
-            "name": "meeting_schedule",
-            "type": "array",
-            "required": true,
-            "description": "Meeting schedule"
-        },
-        {
-            "name": "reporting_structure",
-            "type": "text",
-            "required": true,
-            "description": "Reporting structure"
-        },
-        {
-            "name": "performance_metrics",
-            "type": "array",
-            "required": true,
-            "description": "Performance metrics"
-        },
-        {
-            "name": "feedback_mechanisms",
-            "type": "text",
-            "required": true,
-            "description": "Feedback mechanisms"
-        },
-        {
-            "name": "issue_escalation",
-            "type": "text",
-            "required": true,
-            "description": "Issue escalation process"
-        },
-        {
-            "name": "continuous_improvement",
-            "type": "text",
-            "required": true,
-            "description": "Continuous improvement process"
-        }
+            {
+                    "name": "project_name",
+                    "type": "text",
+                    "required": true,
+                    "description": "Name of the project"
+            },
+            {
+                    "name": "project_manager",
+                    "type": "text",
+                    "required": true,
+                    "description": "Name of the project manager"
+            },
+            {
+                    "name": "communications_approach",
+                    "type": "text",
+                    "required": true,
+                    "description": "Approach to communications management"
+            },
+            {
+                    "name": "communications_objectives",
+                    "type": "array",
+                    "required": true,
+                    "description": "Communications objectives"
+            },
+            {
+                    "name": "stakeholders",
+                    "type": "array",
+                    "required": true,
+                    "description": "Stakeholder information"
+            },
+            {
+                    "name": "communication_matrix",
+                    "type": "array",
+                    "required": true,
+                    "description": "Communication matrix"
+            },
+            {
+                    "name": "communication_channels",
+                    "type": "array",
+                    "required": true,
+                    "description": "Communication channels"
+            },
+            {
+                    "name": "meeting_schedule",
+                    "type": "array",
+                    "required": true,
+                    "description": "Meeting schedule"
+            },
+            {
+                    "name": "reporting_structure",
+                    "type": "text",
+                    "required": true,
+                    "description": "Reporting structure"
+            },
+            {
+                    "name": "performance_metrics",
+                    "type": "array",
+                    "required": true,
+                    "description": "Performance metrics"
+            },
+            {
+                    "name": "feedback_mechanisms",
+                    "type": "text",
+                    "required": true,
+                    "description": "Feedback mechanisms"
+            },
+            {
+                    "name": "issue_escalation",
+                    "type": "text",
+                    "required": true,
+                    "description": "Issue escalation process"
+            },
+            {
+                    "name": "continuous_improvement",
+                    "type": "text",
+                    "required": true,
+                    "description": "Continuous improvement process"
+            }
     ]',
     true,
-    (SELECT id FROM users WHERE email = 'admin@adpa.com' LIMIT 1)
-);
+    (SELECT id FROM users WHERE email = 'admin@adpa.com' LIMIT 1)
+WHERE NOT EXISTS (SELECT 1 FROM templates WHERE name = 'Project Communications Management Plan');
 
 -- ============================================================================
 -- PMBOK KNOWLEDGE AREA 8: PROJECT RISK MANAGEMENT
@@ -984,11 +1273,12 @@ INSERT INTO templates (
 
 INSERT INTO templates (
     id, name, description, framework, category, content, variables, is_public, created_by
-) VALUES (
+)
+SELECT
     gen_random_uuid(),
     'Project Risk Management Plan',
     'Comprehensive risk management plan covering risk identification, analysis, response planning, and monitoring',
-    'PMBOK',
+    'PMBOK 7',
     'Risk Management',
     '{
         "sections": [
@@ -1032,106 +1322,106 @@ INSERT INTO templates (
         }
     }',
     '[
-        {
-            "name": "project_name",
-            "type": "text",
-            "required": true,
-            "description": "Name of the project"
-        },
-        {
-            "name": "project_manager",
-            "type": "text",
-            "required": true,
-            "description": "Name of the project manager"
-        },
-        {
-            "name": "risk_management_approach",
-            "type": "text",
-            "required": true,
-            "description": "Approach to risk management"
-        },
-        {
-            "name": "risk_objectives",
-            "type": "array",
-            "required": true,
-            "description": "Risk management objectives"
-        },
-        {
-            "name": "identification_process",
-            "type": "text",
-            "required": true,
-            "description": "Risk identification process"
-        },
-        {
-            "name": "risk_categories",
-            "type": "array",
-            "required": true,
-            "description": "Risk categories"
-        },
-        {
-            "name": "risks",
-            "type": "array",
-            "required": true,
-            "description": "Identified risks"
-        },
-        {
-            "name": "qualitative_analysis",
-            "type": "text",
-            "required": true,
-            "description": "Qualitative risk analysis"
-        },
-        {
-            "name": "quantitative_analysis",
-            "type": "text",
-            "required": true,
-            "description": "Quantitative risk analysis"
-        },
-        {
-            "name": "risk_assessment_matrix",
-            "type": "text",
-            "required": true,
-            "description": "Risk assessment matrix"
-        },
-        {
-            "name": "risk_prioritization",
-            "type": "text",
-            "required": true,
-            "description": "Risk prioritization"
-        },
-        {
-            "name": "response_strategies",
-            "type": "array",
-            "required": true,
-            "description": "Risk response strategies"
-        },
-        {
-            "name": "monitoring_process",
-            "type": "text",
-            "required": true,
-            "description": "Risk monitoring process"
-        },
-        {
-            "name": "risk_reviews",
-            "type": "text",
-            "required": true,
-            "description": "Risk review process"
-        },
-        {
-            "name": "trigger_conditions",
-            "type": "text",
-            "required": true,
-            "description": "Risk trigger conditions"
-        },
-        {
-            "name": "contingency_plans",
-            "type": "text",
-            "required": true,
-            "description": "Contingency plans"
-        }
+            {
+                    "name": "project_name",
+                    "type": "text",
+                    "required": true,
+                    "description": "Name of the project"
+            },
+            {
+                    "name": "project_manager",
+                    "type": "text",
+                    "required": true,
+                    "description": "Name of the project manager"
+            },
+            {
+                    "name": "risk_management_approach",
+                    "type": "text",
+                    "required": true,
+                    "description": "Approach to risk management"
+            },
+            {
+                    "name": "risk_objectives",
+                    "type": "array",
+                    "required": true,
+                    "description": "Risk management objectives"
+            },
+            {
+                    "name": "identification_process",
+                    "type": "text",
+                    "required": true,
+                    "description": "Risk identification process"
+            },
+            {
+                    "name": "risk_categories",
+                    "type": "array",
+                    "required": true,
+                    "description": "Risk categories"
+            },
+            {
+                    "name": "risks",
+                    "type": "array",
+                    "required": true,
+                    "description": "Identified risks"
+            },
+            {
+                    "name": "qualitative_analysis",
+                    "type": "text",
+                    "required": true,
+                    "description": "Qualitative risk analysis"
+            },
+            {
+                    "name": "quantitative_analysis",
+                    "type": "text",
+                    "required": true,
+                    "description": "Quantitative risk analysis"
+            },
+            {
+                    "name": "risk_assessment_matrix",
+                    "type": "text",
+                    "required": true,
+                    "description": "Risk assessment matrix"
+            },
+            {
+                    "name": "risk_prioritization",
+                    "type": "text",
+                    "required": true,
+                    "description": "Risk prioritization"
+            },
+            {
+                    "name": "response_strategies",
+                    "type": "array",
+                    "required": true,
+                    "description": "Risk response strategies"
+            },
+            {
+                    "name": "monitoring_process",
+                    "type": "text",
+                    "required": true,
+                    "description": "Risk monitoring process"
+            },
+            {
+                    "name": "risk_reviews",
+                    "type": "text",
+                    "required": true,
+                    "description": "Risk review process"
+            },
+            {
+                    "name": "trigger_conditions",
+                    "type": "text",
+                    "required": true,
+                    "description": "Risk trigger conditions"
+            },
+            {
+                    "name": "contingency_plans",
+                    "type": "text",
+                    "required": true,
+                    "description": "Contingency plans"
+            }
     ]',
     true,
-    (SELECT id FROM users WHERE email = 'admin@adpa.com' LIMIT 1)
-);
+    (SELECT id FROM users WHERE email = 'admin@adpa.com' LIMIT 1)
+WHERE NOT EXISTS (SELECT 1 FROM templates WHERE name = 'Project Risk Management Plan');
 
 -- ============================================================================
 -- PMBOK KNOWLEDGE AREA 9: PROJECT PROCUREMENT MANAGEMENT
@@ -1139,11 +1429,12 @@ INSERT INTO templates (
 
 INSERT INTO templates (
     id, name, description, framework, category, content, variables, is_public, created_by
-) VALUES (
+)
+SELECT
     gen_random_uuid(),
     'Project Procurement Management Plan',
     'Comprehensive procurement management plan covering procurement planning, conduct, and control',
-    'PMBOK',
+    'PMBOK 7',
     'Procurement Management',
     '{
         "sections": [
@@ -1181,88 +1472,88 @@ INSERT INTO templates (
         }
     }',
     '[
-        {
-            "name": "project_name",
-            "type": "text",
-            "required": true,
-            "description": "Name of the project"
-        },
-        {
-            "name": "project_manager",
-            "type": "text",
-            "required": true,
-            "description": "Name of the project manager"
-        },
-        {
-            "name": "procurement_approach",
-            "type": "text",
-            "required": true,
-            "description": "Approach to procurement management"
-        },
-        {
-            "name": "procurement_objectives",
-            "type": "array",
-            "required": true,
-            "description": "Procurement objectives"
-        },
-        {
-            "name": "procurement_requirements",
-            "type": "array",
-            "required": true,
-            "description": "Procurement requirements"
-        },
-        {
-            "name": "sourcing_strategy",
-            "type": "text",
-            "required": true,
-            "description": "Sourcing strategy"
-        },
-        {
-            "name": "vendor_selection",
-            "type": "text",
-            "required": true,
-            "description": "Vendor selection process"
-        },
-        {
-            "name": "contract_types",
-            "type": "array",
-            "required": true,
-            "description": "Contract types"
-        },
-        {
-            "name": "negotiation_process",
-            "type": "text",
-            "required": true,
-            "description": "Negotiation process"
-        },
-        {
-            "name": "contract_management",
-            "type": "text",
-            "required": true,
-            "description": "Contract management process"
-        },
-        {
-            "name": "vendor_performance",
-            "type": "text",
-            "required": true,
-            "description": "Vendor performance management"
-        },
-        {
-            "name": "quality_assurance",
-            "type": "text",
-            "required": true,
-            "description": "Quality assurance process"
-        },
-        {
-            "name": "payment_processing",
-            "type": "text",
-            "required": true,
-            "description": "Payment processing process"
-        }
+            {
+                    "name": "project_name",
+                    "type": "text",
+                    "required": true,
+                    "description": "Name of the project"
+            },
+            {
+                    "name": "project_manager",
+                    "type": "text",
+                    "required": true,
+                    "description": "Name of the project manager"
+            },
+            {
+                    "name": "procurement_approach",
+                    "type": "text",
+                    "required": true,
+                    "description": "Approach to procurement management"
+            },
+            {
+                    "name": "procurement_objectives",
+                    "type": "array",
+                    "required": true,
+                    "description": "Procurement objectives"
+            },
+            {
+                    "name": "procurement_requirements",
+                    "type": "array",
+                    "required": true,
+                    "description": "Procurement requirements"
+            },
+            {
+                    "name": "sourcing_strategy",
+                    "type": "text",
+                    "required": true,
+                    "description": "Sourcing strategy"
+            },
+            {
+                    "name": "vendor_selection",
+                    "type": "text",
+                    "required": true,
+                    "description": "Vendor selection process"
+            },
+            {
+                    "name": "contract_types",
+                    "type": "array",
+                    "required": true,
+                    "description": "Contract types"
+            },
+            {
+                    "name": "negotiation_process",
+                    "type": "text",
+                    "required": true,
+                    "description": "Negotiation process"
+            },
+            {
+                    "name": "contract_management",
+                    "type": "text",
+                    "required": true,
+                    "description": "Contract management process"
+            },
+            {
+                    "name": "vendor_performance",
+                    "type": "text",
+                    "required": true,
+                    "description": "Vendor performance management"
+            },
+            {
+                    "name": "quality_assurance",
+                    "type": "text",
+                    "required": true,
+                    "description": "Quality assurance process"
+            },
+            {
+                    "name": "payment_processing",
+                    "type": "text",
+                    "required": true,
+                    "description": "Payment processing process"
+            }
     ]',
     true,
-    (SELECT id FROM users WHERE email = 'admin@adpa.com' LIMIT 1)
-);
+    (SELECT id FROM users WHERE email = 'admin@adpa.com' LIMIT 1)
+WHERE NOT EXISTS (SELECT 1 FROM templates WHERE name = 'Project Procurement Management Plan');
 
 -- ============================================================================
 -- PMBOK KNOWLEDGE AREA 10: PROJECT STAKEHOLDER MANAGEMENT
@@ -1270,11 +1561,12 @@ INSERT INTO templates (
 
 INSERT INTO templates (
     id, name, description, framework, category, content, variables, is_public, created_by
-) VALUES (
+)
+SELECT
     gen_random_uuid(),
     'Project Stakeholder Management Plan',
     'Comprehensive stakeholder management plan covering stakeholder identification, engagement, and management',
-    'PMBOK',
+    'PMBOK 7',
     'Stakeholder Management',
     '{
         "sections": [
@@ -1318,94 +1610,94 @@ INSERT INTO templates (
         }
     }',
     '[
-        {
-            "name": "project_name",
-            "type": "text",
-            "required": true,
-            "description": "Name of the project"
-        },
-        {
-            "name": "project_manager",
-            "type": "text",
-            "required": true,
-            "description": "Name of the project manager"
-        },
-        {
-            "name": "stakeholder_management_approach",
-            "type": "text",
-            "required": true,
-            "description": "Approach to stakeholder management"
-        },
-        {
-            "name": "stakeholder_objectives",
-            "type": "array",
-            "required": true,
-            "description": "Stakeholder management objectives"
-        },
-        {
-            "name": "identification_process",
-            "type": "text",
-            "required": true,
-            "description": "Stakeholder identification process"
-        },
-        {
-            "name": "stakeholders",
-            "type": "array",
-            "required": true,
-            "description": "Stakeholder information"
-        },
-        {
-            "name": "power_interest_matrix",
-            "type": "text",
-            "required": true,
-            "description": "Power/Interest matrix"
-        },
-        {
-            "name": "stakeholder_mapping",
-            "type": "text",
-            "required": true,
-            "description": "Stakeholder mapping"
-        },
-        {
-            "name": "engagement_levels",
-            "type": "array",
-            "required": true,
-            "description": "Engagement levels"
-        },
-        {
-            "name": "engagement_strategies",
-            "type": "array",
-            "required": true,
-            "description": "Engagement strategies"
-        },
-        {
-            "name": "communication_plan",
-            "type": "text",
-            "required": true,
-            "description": "Communication plan"
-        },
-        {
-            "name": "issue_management",
-            "type": "text",
-            "required": true,
-            "description": "Issue management process"
-        },
-        {
-            "name": "change_management",
-            "type": "text",
-            "required": true,
-            "description": "Change management process"
-        },
-        {
-            "name": "performance_monitoring",
-            "type": "text",
-            "required": true,
-            "description": "Performance monitoring process"
-        }
+            {
+                    "name": "project_name",
+                    "type": "text",
+                    "required": true,
+                    "description": "Name of the project"
+            },
+            {
+                    "name": "project_manager",
+                    "type": "text",
+                    "required": true,
+                    "description": "Name of the project manager"
+            },
+            {
+                    "name": "stakeholder_management_approach",
+                    "type": "text",
+                    "required": true,
+                    "description": "Approach to stakeholder management"
+            },
+            {
+                    "name": "stakeholder_objectives",
+                    "type": "array",
+                    "required": true,
+                    "description": "Stakeholder management objectives"
+            },
+            {
+                    "name": "identification_process",
+                    "type": "text",
+                    "required": true,
+                    "description": "Stakeholder identification process"
+            },
+            {
+                    "name": "stakeholders",
+                    "type": "array",
+                    "required": true,
+                    "description": "Stakeholder information"
+            },
+            {
+                    "name": "power_interest_matrix",
+                    "type": "text",
+                    "required": true,
+                    "description": "Power/Interest matrix"
+            },
+            {
+                    "name": "stakeholder_mapping",
+                    "type": "text",
+                    "required": true,
+                    "description": "Stakeholder mapping"
+            },
+            {
+                    "name": "engagement_levels",
+                    "type": "array",
+                    "required": true,
+                    "description": "Engagement levels"
+            },
+            {
+                    "name": "engagement_strategies",
+                    "type": "array",
+                    "required": true,
+                    "description": "Engagement strategies"
+            },
+            {
+                    "name": "communication_plan",
+                    "type": "text",
+                    "required": true,
+                    "description": "Communication plan"
+            },
+            {
+                    "name": "issue_management",
+                    "type": "text",
+                    "required": true,
+                    "description": "Issue management process"
+            },
+            {
+                    "name": "change_management",
+                    "type": "text",
+                    "required": true,
+                    "description": "Change management process"
+            },
+            {
+                    "name": "performance_monitoring",
+                    "type": "text",
+                    "required": true,
+                    "description": "Performance monitoring process"
+            }
     ]',
     true,
-    (SELECT id FROM users WHERE email = 'admin@adpa.com' LIMIT 1)
-);
+    (SELECT id FROM users WHERE email = 'admin@adpa.com' LIMIT 1)
+WHERE NOT EXISTS (SELECT 1 FROM templates WHERE name = 'Project Stakeholder Management Plan');
 
 -- ============================================================================
 -- MIGRATION COMPLETE

@@ -428,7 +428,7 @@ class QualityAuditService {
           
           setImmediate(async () => {
             try {
-              const { templateAuditService } = await Promise.resolve().then(() => require())
+              const { templateAuditService } = await Promise.resolve().then(() => require('./templateAuditService'))
               const tempResult = await pool.query(
                 "SELECT * FROM templates WHERE id = $1 AND deleted_at IS NULL",
                 [templateId]

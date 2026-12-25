@@ -514,6 +514,7 @@ router.post("/generate",
 
       // Build generation metadata with compliance metrics and source documents
       const generationMetadata = {
+        ...(req.body.generation_metadata || {}),
         aiProcessing: {
           provider: result.metadata.provider,
           model: result.metadata.model,
@@ -638,6 +639,34 @@ router.post("/generate",
         hasProjectContext: sourceDocuments.some((doc: any) => doc.is_project_context),
         generationMetadataKeys: Object.keys(generationMetadata)
       })
+
+      // Enqueue entity persistence & route for approval (parity with async path)
+      if (projectId && result.content?.trim()) {
+        try {
+          const { enqueueEntityPersistence } = await Promise.resolve().then(() => require('../services/jobs/enqueueEntityPersistence'))
+          const entityJobId = await enqueueEntityPersistence({
+            projectId,
+            userId: req.user?.id ?? null,
+            documentId,
+            content: result.content,
+            triggeredBy: 'sync-generate',
+            autoTriggered: true,
+          })
+          if (entityJobId) {
+            log.info(`[SYNC-GEN] Enqueued entity persistence ${entityJobId} for document ${documentId}`)
+          }
+        } catch (enqueueErr) {
+          log.error(`[SYNC-GEN] Failed to enqueue entity persistence for ${documentId}`, enqueueErr)
+        }
+      }
+
+      const { approvalWorkflowService } = await Promise.resolve().then(() => require('../services/approvalWorkflowService'))
+      await approvalWorkflowService.registerDocumentApproval(
+        projectId,
+        documentId,
+        name,
+        generationMetadata
+      )
 
       // 🔍 Increment template usage
       if (templateId) {

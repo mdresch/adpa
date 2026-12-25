@@ -3,15 +3,39 @@
  * Defines TypeScript interfaces and types for document template management
  */
 
+export type TemplateFramework =
+  | 'TOGAF'
+  | 'SABSA'
+  | 'COBIT'
+  | 'ITIL'
+  | 'Custom'
+  | 'BABOK'
+  | 'BABOK v3'
+  | 'PMBOK'
+  | 'PMBOK 7'
+  | 'DMBOK'
+  | 'DMBOK 2.0'
+  | 'Construction'
+  | 'Design Thinking'
+  | 'ZACHMAN'
+  | 'FEAF'
+  | 'DoDAF'
+  | 'MODAF'
+
 export interface DocumentTemplate {
   id: string
   name: string
   description?: string
-  framework: 'TOGAF' | 'SABSA' | 'COBIT' | 'ITIL' | 'Custom'
+  framework: TemplateFramework
   category?: string
   content: Record<string, any>
   variables: TemplateVariable[]
   is_public: boolean
+  template_scope?: 'standard' | 'company' | 'user'
+  company_id?: string | null
+  is_read_only?: boolean
+  development_status?: string
+  prompt_version?: number
   created_by: string
   usage_count: number
   created_at: Date
@@ -29,10 +53,13 @@ export interface DocumentTemplate {
 }
 
 export interface TemplateVariable {
+  id?: string
   name: string
-  type: 'text' | 'number' | 'date' | 'boolean' | 'select'
+  type: 'text' | 'number' | 'date' | 'boolean' | 'select' | 'textarea' | 'array'
+  label?: string
   required: boolean
   default?: any
+  default_value?: any
   options?: string[]
   description?: string
 }
@@ -125,11 +152,12 @@ export interface TemplateParagraph {
 export interface CreateTemplateRequest {
   name: string
   description?: string
-  framework: 'TOGAF' | 'SABSA' | 'COBIT' | 'ITIL' | 'Custom'
+  framework: TemplateFramework
   category?: string
   content: Record<string, any>
   variables?: TemplateVariable[]
   is_public?: boolean
+  prompt_version?: number
   system_prompt?: string
   context_injection_config?: ContextInjectionConfig
   prompt_build_up?: PromptBuildUpConfig
@@ -140,16 +168,17 @@ export interface CreateTemplateRequest {
 export interface UpdateTemplateRequest {
   name?: string
   description?: string
-  framework?: 'TOGAF' | 'SABSA' | 'COBIT' | 'ITIL' | 'Custom'
+  framework?: TemplateFramework
   category?: string
   content?: Record<string, any>
   variables?: TemplateVariable[]
   is_public?: boolean
-  system_prompt?: string
-  context_injection_config?: ContextInjectionConfig
-  prompt_build_up?: PromptBuildUpConfig
-  template_paragraphs?: TemplateParagraph[]
-  gkg_context_strategy?: GkgContextStrategy
+  prompt_version?: number
+  system_prompt?: string | null
+  context_injection_config?: ContextInjectionConfig | null
+  prompt_build_up?: PromptBuildUpConfig | null
+  template_paragraphs?: TemplateParagraph[] | null
+  gkg_context_strategy?: GkgContextStrategy | null
 }
 
 export interface CloneTemplateRequest {
@@ -161,7 +190,7 @@ export interface CloneTemplateRequest {
 export interface TemplateListQuery {
   page?: number
   limit?: number
-  framework?: 'TOGAF' | 'SABSA' | 'COBIT' | 'ITIL' | 'Custom'
+  framework?: TemplateFramework
   category?: string
   search?: string
   is_public?: boolean

@@ -179,6 +179,19 @@ class UnifiedAIService {
           apiKey: provider.apiKey || 'not-required',
         })
       }
+      case 'openrouter': {
+        const baseURL = provider.baseURL || provider.configuration?.baseURL || provider.configuration?.endpoint || 'https://openrouter.ai/api/v1'
+        return createOpenAI({
+          ...provider.configuration,
+          baseURL,
+          apiKey: provider.apiKey,
+          headers: {
+            ...(provider.configuration?.headers || {}),
+            'HTTP-Referer': process.env.OPENROUTER_SITE_URL || 'http://localhost:3005',
+            'X-Title': process.env.OPENROUTER_SITE_NAME || 'ADPA',
+          },
+        })
+      }
       default:
         throw new Error(`Unsupported provider type: ${provider.type}`)
     }
