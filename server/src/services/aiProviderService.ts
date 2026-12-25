@@ -16,7 +16,7 @@ import { foundryLocalConnector } from '../modules/ai/foundry-local'
 import Anthropic from '@anthropic-ai/sdk'
 
 // AI Provider Types
-export type AIProviderType = 'openai' | 'google' | 'azure' | 'anthropic' | 'cohere' | 'huggingface' | 'ollama' | 'deepseek' | 'moonshot' | 'xai' | 'groq' | 'mistral' | 'foundry-local' | 'openrouter'
+export type AIProviderType = 'openai' | 'google' | 'azure' | 'anthropic' | 'cohere' | 'huggingface' | 'ollama' | 'deepseek' | 'moonshot' | 'xai' | 'groq' | 'mistral' | 'foundry-local' | 'openrouter' | 'langfuse-gateway'
 
 // AI Provider Configuration
 export interface AIProviderConfig {
@@ -167,6 +167,12 @@ class AIProviderService {
         return new GroqProvider(config)
       case 'openrouter':
         return new OpenRouterProvider(config)
+      case 'langfuse-gateway':
+        return new OpenRouterProvider({
+          ...config,
+          endpoint: config.endpoint || process.env.LANGFUSE_GATEWAY_HOST || 'https://gateway.cloud.langfuse.com',
+          apiKey: config.apiKey || process.env.LANGFUSE_GATEWAY_KEY || ''
+        })
       case 'mistral':
         return new MistralProvider(config)
       case 'foundry-local':

@@ -192,6 +192,14 @@ class UnifiedAIService {
           },
         })
       }
+      case 'langfuse-gateway': {
+        const baseURL = provider.baseURL || provider.configuration?.baseURL || provider.configuration?.endpoint || process.env.LANGFUSE_GATEWAY_HOST || 'https://gateway.cloud.langfuse.com'
+        return createOpenAI({
+          ...provider.configuration,
+          baseURL,
+          apiKey: provider.apiKey || process.env.LANGFUSE_GATEWAY_KEY,
+        })
+      }
       default:
         throw new Error(`Unsupported provider type: ${provider.type}`)
     }

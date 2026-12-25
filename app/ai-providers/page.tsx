@@ -56,7 +56,7 @@ export default function AIProviders() {
       apiClient.setToken(token)
     }
   }, [])
-  type SupportedAIProvider = "" | "openai" | "google" | "azure" | "azure-ai-gateway" | "mistral" | "groq" | "openrouter" | "anthropic" | "deepseek" | "moonshot" | "xai" | "copilot" | "ollama"
+  type SupportedAIProvider = "" | "openai" | "google" | "azure" | "azure-ai-gateway" | "mistral" | "groq" | "openrouter" | "langfuse-gateway" | "anthropic" | "deepseek" | "moonshot" | "xai" | "copilot" | "ollama"
 
   interface Provider {
     id: string
@@ -202,7 +202,7 @@ export default function AIProviders() {
 
     if (!providerType) {
       errs.type = "Please select a provider. Priorities and failover are configured in Failover Settings."
-    } else if (!["openai", "google", "azure", "azure-ai-gateway", "mistral", "groq", "openrouter", "anthropic", "deepseek", "moonshot", "xai", "copilot", "ollama"].includes(providerType)) {
+    } else if (!["openai", "google", "azure", "azure-ai-gateway", "mistral", "groq", "openrouter", "langfuse-gateway", "anthropic", "deepseek", "moonshot", "xai", "copilot", "ollama"].includes(providerType)) {
       errs.type = "Unsupported provider type for creation."
     }
 
@@ -841,6 +841,7 @@ export default function AIProviders() {
                                   <SelectItem value="google">Google AI</SelectItem>
                                   <SelectItem value="groq">Groq AI (FREE & Fast)</SelectItem>
                                   <SelectItem value="openrouter">OpenRouter (Multi-Model Gateway)</SelectItem>
+                                  <SelectItem value="langfuse-gateway">Langfuse Gateway</SelectItem>
                                   <SelectItem value="azure">Azure AI Foundry</SelectItem>
                                   <SelectItem value="azure-ai-gateway">Azure AI Gateway</SelectItem>
                                   <SelectItem value="mistral">Mistral AI</SelectItem>
@@ -899,6 +900,7 @@ export default function AIProviders() {
                                   <SelectItem value="google">Google AI</SelectItem>
                                   <SelectItem value="groq">Groq AI (FREE & Fast)</SelectItem>
                                   <SelectItem value="openrouter">OpenRouter (Multi-Model Gateway)</SelectItem>
+                                  <SelectItem value="langfuse-gateway">Langfuse Gateway</SelectItem>
                                   <SelectItem value="azure">Azure AI Foundry</SelectItem>
                                   <SelectItem value="azure-ai-gateway">Azure AI Gateway</SelectItem>
                                   <SelectItem value="mistral">Mistral AI</SelectItem>
