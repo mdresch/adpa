@@ -4,10 +4,10 @@
 |---|---|
 | Version | 1.0 (live — accumulates as stories actually run) |
 | Date | 2026-10-22 |
-| Status | Active, empty — no story has run through `implement-story` yet |
+| Status | Active — 1 story run through `implement-story` (1.2, 2026-10-22); 1 reclassified out (1.1 → GOV-EX-001) |
 | Source | `.claude/skills/implement-story/SKILL.md` |
 
-Centralized, structured record of which `implement-story` steps (0–8) actually completed for each story — not inferred after the fact from scattered artifacts (a contract's header comment, a `SKILL.md` field), each logged here as it happens. This is what a future step-confirmation `TaskPolicy` would need as real evidence; it does not exist yet because no story has run even once.
+Centralized, structured record of which `implement-story` steps (0–8) actually completed for each story — not inferred after the fact from scattered artifacts (a contract's header comment, a `SKILL.md` field), each logged here as it happens. This is what a future step-confirmation `TaskPolicy` would need as real evidence; Story 1.2's run (2026-10-22) is its first real case.
 
 ## Register
 
