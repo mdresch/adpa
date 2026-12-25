@@ -84,15 +84,14 @@ interface Variable {
 
 const frameworks = [
   "PMBOK 7",
-  "PMBOK",
   "BABOK v3",
-  "BABOK",
   "DMBOK 2.0",
-  "DMBOK",
   "TOGAF",
   "SABSA",
   "COBIT",
   "ITIL",
+  "Construction",
+  "Design Thinking",
   "Custom"
 ]
 

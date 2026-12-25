@@ -56,7 +56,7 @@ export default function AIProviders() {
       apiClient.setToken(token)
     }
   }, [])
-  type SupportedAIProvider = "" | "openai" | "google" | "azure" | "mistral" | "groq" | "anthropic" | "deepseek" | "moonshot" | "xai" | "copilot" | "ollama"
+  type SupportedAIProvider = "" | "openai" | "google" | "azure" | "azure-ai-gateway" | "mistral" | "groq" | "openrouter" | "anthropic" | "deepseek" | "moonshot" | "xai" | "copilot" | "ollama"
 
   interface Provider {
     id: string
@@ -202,7 +202,7 @@ export default function AIProviders() {
 
     if (!providerType) {
       errs.type = "Please select a provider. Priorities and failover are configured in Failover Settings."
-    } else if (!["openai", "google", "azure", "mistral", "groq", "anthropic", "deepseek", "moonshot", "xai", "copilot", "ollama"].includes(providerType)) {
+    } else if (!["openai", "google", "azure", "azure-ai-gateway", "mistral", "groq", "openrouter", "anthropic", "deepseek", "moonshot", "xai", "copilot", "ollama"].includes(providerType)) {
       errs.type = "Unsupported provider type for creation."
     }
 
@@ -840,7 +840,9 @@ export default function AIProviders() {
                                   <SelectItem value="openai">OpenAI</SelectItem>
                                   <SelectItem value="google">Google AI</SelectItem>
                                   <SelectItem value="groq">Groq AI (FREE & Fast)</SelectItem>
+                                  <SelectItem value="openrouter">OpenRouter (Multi-Model Gateway)</SelectItem>
                                   <SelectItem value="azure">Azure AI Foundry</SelectItem>
+                                  <SelectItem value="azure-ai-gateway">Azure AI Gateway</SelectItem>
                                   <SelectItem value="mistral">Mistral AI</SelectItem>
                                   <SelectItem value="anthropic">Anthropic (Claude)</SelectItem>
                                   <SelectItem value="deepseek">DeepSeek AI</SelectItem>
@@ -896,7 +898,9 @@ export default function AIProviders() {
                                   <SelectItem value="openai">OpenAI</SelectItem>
                                   <SelectItem value="google">Google AI</SelectItem>
                                   <SelectItem value="groq">Groq AI (FREE & Fast)</SelectItem>
+                                  <SelectItem value="openrouter">OpenRouter (Multi-Model Gateway)</SelectItem>
                                   <SelectItem value="azure">Azure AI Foundry</SelectItem>
+                                  <SelectItem value="azure-ai-gateway">Azure AI Gateway</SelectItem>
                                   <SelectItem value="mistral">Mistral AI</SelectItem>
                                   <SelectItem value="anthropic">Anthropic (Claude)</SelectItem>
                                   <SelectItem value="deepseek">DeepSeek AI</SelectItem>
@@ -975,6 +979,24 @@ export default function AIProviders() {
                               </div>
                             </div>
                           </>
+                        )}
+
+                        {/* Azure AI Gateway URL field */}
+                        {formState.type === "azure-ai-gateway" && (
+                          <div className="grid grid-cols-4 items-center gap-4">
+                            <Label htmlFor="gateway-url" className="text-right">
+                              Gateway URL
+                            </Label>
+                            <div className="col-span-3">
+                              <Input
+                                id="gateway-url"
+                                value={formState.endpoint}
+                                onChange={(e: React.ChangeEvent<HTMLInputElement>) => setFormState((s) => ({ ...s, endpoint: e.target.value }))}
+                                placeholder="https://your-gateway.region.ai.gateway.azure.com"
+                              />
+                              {formErrors.endpoint && <div className="text-xs text-red-600 mt-1">{formErrors.endpoint}</div>}
+                            </div>
+                          </div>
                         )}
 
                         {/* Azure AI Foundry specific fields - Only show in Add Mode */}

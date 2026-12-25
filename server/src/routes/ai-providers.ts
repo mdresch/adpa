@@ -74,7 +74,7 @@ router.post('/', async (req, res) => {
     }
 
     // Validate provider type
-    const validTypes = ['openai', 'google', 'azure', 'anthropic', 'cohere', 'huggingface', 'deepseek', 'moonshot', 'xai', 'ollama']
+    const validTypes = ['openai', 'google', 'azure', 'azure-ai-gateway', 'anthropic', 'cohere', 'huggingface', 'deepseek', 'moonshot', 'xai', 'ollama', 'mistral', 'groq', 'openrouter']
     if (!validTypes.includes(provider_type)) {
       return res.status(400).json({
         error: `Invalid provider type. Must be one of: ${validTypes.join(', ')}`
@@ -191,7 +191,7 @@ router.get('/:id/discover-models', async (req, res) => {
     if (error instanceof Error && error.message.includes('not found')) {
       return res.status(404).json({ error: error.message })
     }
-    res.status(500).json({ error: 'Failed to discover models' })
+    res.status(500).json({ error: error instanceof Error ? error.message : 'Failed to discover models' })
   }
 })
 
@@ -577,6 +577,7 @@ function getDefaultModel(providerType: string): string {
     case 'openai': return 'gpt-3.5-turbo'
     case 'google': return GOOGLE_ROUTE_DEFAULT_MODEL
     case 'azure': return 'gpt-35-turbo'
+    case 'azure-ai-gateway': return 'gpt-4o'
     case 'anthropic': return 'claude-3-sonnet'
     case 'copilot': return 'copilot-chat'
     case 'ollama': return 'llama3'
@@ -589,6 +590,7 @@ function getDefaultEndpoint(providerType: string): string {
     case 'openai': return 'https://api.openai.com/v1'
     case 'google': return 'https://generativelanguage.googleapis.com'
     case 'azure': return 'https://your-resource.openai.azure.com'
+    case 'azure-ai-gateway': return 'https://your-apim-service.azure-api.net/openai'
     case 'anthropic': return 'https://api.anthropic.com'
     case 'copilot': return 'https://api.github.com'
     case 'ollama': return process.env.OLLAMA_ENDPOINT || process.env.OLLAMA_BASE_URL || 'http://host.docker.internal:11434'

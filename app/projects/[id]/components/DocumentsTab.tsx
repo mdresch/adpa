@@ -225,10 +225,11 @@ export function DocumentsTab({
     return updatedBy
   }
 
-  const getActiveJob = (docId: string, docName: string): ActiveJobInfo | undefined =>
+  const getActiveJob = (docId: string, docName?: string): ActiveJobInfo | undefined =>
     activeJobs.find(j =>
-      (j.documentId && j.documentId === docId) ||
-      (j.documentName && j.documentName.toLowerCase() === docName.toLowerCase())
+      j.documentId
+        ? j.documentId === docId
+        : (j.documentName && docName && j.documentName.toLowerCase() === docName.toLowerCase())
     )
 
   return (

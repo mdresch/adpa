@@ -16,7 +16,7 @@ import { foundryLocalConnector } from '../modules/ai/foundry-local'
 import Anthropic from '@anthropic-ai/sdk'
 
 // AI Provider Types
-export type AIProviderType = 'openai' | 'google' | 'azure' | 'anthropic' | 'cohere' | 'huggingface' | 'ollama' | 'deepseek' | 'moonshot' | 'xai' | 'groq' | 'mistral' | 'foundry-local'
+export type AIProviderType = 'openai' | 'google' | 'azure' | 'anthropic' | 'cohere' | 'huggingface' | 'ollama' | 'deepseek' | 'moonshot' | 'xai' | 'groq' | 'mistral' | 'foundry-local' | 'openrouter'
 
 // AI Provider Configuration
 export interface AIProviderConfig {
@@ -147,6 +147,8 @@ class AIProviderService {
         return new GoogleAIProvider(config)
       case 'azure':
         return new AzureAIProvider(config)
+      case 'azure-ai-gateway':
+        return new OpenAIProvider(config)
       case 'anthropic':
         return new AnthropicProvider(config)
       case 'cohere':
@@ -163,6 +165,8 @@ class AIProviderService {
         return new XAIProvider(config)
       case 'groq':
         return new GroqProvider(config)
+      case 'openrouter':
+        return new OpenRouterProvider(config)
       case 'mistral':
         return new MistralProvider(config)
       case 'foundry-local':
@@ -431,10 +435,29 @@ class AIProviderService {
       updatedAt: new Date(),
     }
     
-    const providerInstance = this.createProvider(tempConfig)
-    logger.info(`Calling getModels for ${providerData.name} (type: ${providerData.provider_type})...`)
-    const discoveredModels = await providerInstance.getModels()
-    logger.info(`getModels returned ${discoveredModels.length} results for ${providerData.name}`)
+    let discoveredModels: any[];
+    if (providerData.provider_type === 'azure-ai-gateway') {
+      const baseUrl = (tempConfig.endpoint || '').replace(/\/+$/, '');
+      if (!baseUrl) {
+        throw new Error('Azure AI Gateway endpoint URL is not configured.');
+      }
+      const modelsUrl = baseUrl.endsWith('/v1') ? `${baseUrl}/models` : `${baseUrl}/v1/models`;
+      const headers: Record<string, string> = {
+        'Ocp-Apim-Subscription-Key': tempConfig.apiKey || '',
+        'Authorization': `Bearer ${tempConfig.apiKey || ''}`,
+      };
+      const resp = await fetch(modelsUrl, { headers });
+      if (!resp.ok) {
+        throw new Error(`Azure AI Gateway model discovery failed (${resp.status} ${resp.statusText}). Configure models manually via Sync Models.`);
+      }
+      const data = await resp.json() as any;
+      discoveredModels = Array.isArray(data?.data) ? data.data.map((m: any) => m.id || m) : [];
+    } else {
+      const providerInstance = this.createProvider(tempConfig)
+      logger.info(`Calling getModels for ${providerData.name} (type: ${providerData.provider_type})...`)
+      discoveredModels = await providerInstance.getModels()
+      logger.info(`getModels returned ${discoveredModels.length} results for ${providerData.name}`)
+    }
 
     return {
       provider: {
@@ -484,6 +507,19 @@ class AIProviderService {
       updatedAt: new Date(),
     }
     
+    if (providerData.provider_type === 'azure-ai-gateway') {
+      const baseUrl = (tempConfig.endpoint || '').replace(/\/+$/, '');
+      if (!baseUrl) return false;
+      const modelsUrl = baseUrl.endsWith('/v1') ? `${baseUrl}/models` : `${baseUrl}/v1/models`;
+      const resp = await fetch(modelsUrl, {
+        headers: {
+          'Ocp-Apim-Subscription-Key': tempConfig.apiKey || '',
+          'Authorization': `Bearer ${tempConfig.apiKey || ''}`,
+        },
+      });
+      return resp.ok;
+    }
+
     const providerInstance = this.createProvider(tempConfig)
     return await providerInstance.test()
   }
@@ -1052,6 +1088,43 @@ class GroqProvider implements AIProvider {
       throw new Error(`Groq API returned ${response.status}`);
     } catch (e: any) {
       logger.error('Failed to fetch Groq models:', e);
+      throw new Error(`Model discovery failed for ${this.config.name}: ${e.message}`);
+    }
+  }
+}
+
+class OpenRouterProvider implements AIProvider {
+  name: string
+  type: AIProviderType
+  constructor(private config: AIProviderConfig) { this.name = config.name; this.type = config.type; }
+  async generate(request: AIRequest): Promise<AIResponse> {
+    logger.warn(`[MOCK] Using mock OpenRouter generation for ${this.name}.`);
+    return { content: 'Mock OpenRouter response', model: 'openai/gpt-4o-mini', provider: this.name };
+  }
+  async test(): Promise<boolean> {
+    try {
+      const response = await fetch('https://openrouter.ai/api/v1/models', {
+        headers: { 'Authorization': `Bearer ${this.config.apiKey}` }
+      });
+      return response.ok;
+    } catch {
+      return false;
+    }
+  }
+  async getModels(): Promise<string[]> {
+    try {
+      const response = await fetch('https://openrouter.ai/api/v1/models', {
+        headers: { 'Authorization': `Bearer ${this.config.apiKey}` }
+      });
+      if (response.ok) {
+        const data = await response.json() as any;
+        const models = data.data?.map((m: any) => m.id);
+        if (!models || models.length === 0) throw new Error('No models returned from API');
+        return models;
+      }
+      throw new Error(`OpenRouter API returned ${response.status}`);
+    } catch (e: any) {
+      logger.error('Failed to fetch OpenRouter models:', e);
       throw new Error(`Model discovery failed for ${this.config.name}: ${e.message}`);
     }
   }

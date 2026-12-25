@@ -551,6 +551,7 @@ export default function Templates() {
                               <option value="PMBOK 7">PMBOK 7</option>
                               <option value="DMBOK 2.0">DMBOK 2.0</option>
                               <option value="Construction">Construction</option>
+                              <option value="Design Thinking">Design Thinking</option>
                               <option value="TOGAF">TOGAF</option>
                               <option value="SABSA">SABSA</option>
                               <option value="COBIT">COBIT</option>
@@ -829,6 +830,7 @@ export default function Templates() {
                   <option value="PMBOK 7">PMBOK 7</option>
                   <option value="DMBOK 2.0">DMBOK 2.0</option>
                   <option value="Construction">Construction</option>
+                  <option value="Design Thinking">Design Thinking</option>
                   <option value="TOGAF">TOGAF</option>
                   <option value="SABSA">SABSA</option>
                   <option value="COBIT">COBIT</option>

@@ -7,6 +7,7 @@ import * as fs from 'fs';
 import * as path from 'path';
 import * as dotenv from 'dotenv';
 import db from '../src/lib/db';
+import { prepareMigrationSql, describeMigrationError } from './lib/migration-sql';
 
 // Load environment variables
 dotenv.config({ path: path.resolve(__dirname, '../.env') });
@@ -90,17 +91,12 @@ async function isMigrationExecuted(migrationNumber: number): Promise<boolean> {
 }
 
 /**
- * Mark migration as executed
- */
-async function markMigrationExecuted(migration: MigrationFile) {
-  await db.query(
-    'INSERT INTO schema_migrations (migration_number, migration_name) VALUES ($1, $2)',
-    [migration.number, migration.filename]
-  );
-}
-
-/**
- * Run a single migration
+ * Run a single migration inside one transaction.
+ *
+ * The file's SQL and the schema_migrations bookkeeping row commit together or
+ * not at all. Any statement error rolls back the whole file, releases the
+ * connection (so no aborted transaction is left in the pool), and reports the
+ * failing file line and statement.
  */
 async function runMigration(migration: MigrationFile, force: boolean = false) {
   const alreadyExecuted = await isMigrationExecuted(migration.number);
@@ -111,25 +107,50 @@ async function runMigration(migration: MigrationFile, force: boolean = false) {
   }
 
   console.log(`\n🔄 Running migration: ${migration.filename}`);
-  
+
+  const sql = fs.readFileSync(migration.filepath, 'utf8');
+  const prepared = prepareMigrationSql(sql);
+  if (prepared.errors.length > 0) {
+    console.error(`❌ Refusing to run ${migration.filename} (transaction control not allowed):`);
+    prepared.errors.forEach(e => console.error(`  ${e}`));
+    return { success: false, skipped: false, error: new Error(prepared.errors.join('; ')) };
+  }
+  if (prepared.neutralized > 0) {
+    console.log(`   ℹ️  Disabled ${prepared.neutralized} BEGIN/COMMIT statement(s) in file; runner owns the transaction`);
+  }
+
+  const client = await db.getPool().connect();
+  let releaseError: Error | undefined;
   try {
-    const sql = fs.readFileSync(migration.filepath, 'utf8');
-    
-    // Execute migration
-    await db.query(sql);
-    
-    // Mark as executed
+    await client.query('BEGIN');
+    await client.query(prepared.sql);
+
     if (!alreadyExecuted) {
-      await markMigrationExecuted(migration);
+      await client.query(
+        'INSERT INTO schema_migrations (migration_number, migration_name) VALUES ($1, $2)',
+        [migration.number, migration.filename]
+      );
     }
-    
+
+    await client.query('COMMIT');
     console.log(`✅ Successfully executed: ${migration.filename}`);
     return { success: true, skipped: false };
-    
-  } catch (error) {
-    console.error(`❌ Failed to execute ${migration.filename}:`);
-    console.error(error.message || error);
+  } catch (error: any) {
+    try {
+      await client.query('ROLLBACK');
+      console.error(`↩️  Rolled back ${migration.filename}; no statements from this file were applied`);
+    } catch (rollbackError: any) {
+      // Connection is unusable; drop it from the pool instead of reusing it.
+      releaseError = rollbackError;
+      console.error(`⚠️  ROLLBACK failed for ${migration.filename}: ${rollbackError?.message || rollbackError}`);
+    }
+
+    const report = describeMigrationError(error, prepared.sql, migration.filename);
+    console.error(`❌ Failed to execute ${report.summary}`);
+    report.lines.forEach(line => console.error(line));
     return { success: false, skipped: false, error };
+  } finally {
+    client.release(releaseError);
   }
 }
 

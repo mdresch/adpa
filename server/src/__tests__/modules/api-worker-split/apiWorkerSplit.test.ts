@@ -26,6 +26,10 @@ jest.mock("puppeteer", () => {
   };
 }, { virtual: true });
 
+// The Adobe SDK pulls in uuid@14 (ESM-only), which Jest cannot require() when
+// run-governed-features.mjs sets --experimental-vm-modules. No test here uses it.
+jest.mock("@adobe/pdfservices-node-sdk", () => ({}));
+
 import { getProcessRole, shouldRunWorkers, shouldRunWebServer } from "../../../utils/processRole";
 import { pdfService } from "../../../services/pdfService";
 import { documentGenerationService } from "../../../services/documentGenerationService";

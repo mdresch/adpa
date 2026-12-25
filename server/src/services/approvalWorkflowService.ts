@@ -915,20 +915,31 @@ This is an automated notification from ADPA Approval Workflow System
     }
 
     try {
-      // Look for a specific document approval workflow, fallback to general_cr
-      let requestType = 'document_approval';
       const client = await pool.connect();
       try {
-        const wfResult = await client.query('SELECT id FROM approval_workflows WHERE request_type = $1 AND is_active = true', [requestType]);
+        // Idempotency: skip if a pending/in_review approval request already exists for this document
+        const existingResult = await client.query(
+          `SELECT id FROM approval_requests WHERE change_request_id = $1 AND status IN ('pending', 'in_review') LIMIT 1`,
+          [documentId]
+        );
+        if (existingResult.rows.length > 0) {
+          logger.info(`[APPROVAL-WORKFLOW] Skipping duplicate approval registration for document ${documentId}; pending request ${existingResult.rows[0].id} already exists`);
+          return;
+        }
+
+        const wfResult = await client.query(
+          'SELECT id FROM approval_workflows WHERE workflow_type = $1 AND is_active = true LIMIT 1',
+          ['document_approval']
+        );
         if (wfResult.rows.length === 0) {
-          requestType = 'general_cr'; // fallback
+          throw new Error('No active document_approval workflow found in approval_workflows');
         }
       } finally {
         client.release();
       }
 
       await this.createApprovalRequest({
-        request_type: requestType,
+        request_type: 'document_approval',
         change_request_id: documentId,
         project_id: projectId,
         title: `Approval for Document: ${documentName}`,
@@ -936,9 +947,11 @@ This is an automated notification from ADPA Approval Workflow System
         requested_by: generationMetadata.author_id,
         metadata: generationMetadata
       });
+
+      await pool.query(`UPDATE documents SET status = 'pending_approval' WHERE id = $1`, [documentId]);
       logger.info(`[APPROVAL-WORKFLOW] Successfully registered document approval for document: ${documentId}`);
     } catch (error) {
-      logger.error(`[APPROVAL-WORKFLOW] Failed to register document approval:`, error);
+      logger.error(`[APPROVAL-WORKFLOW] Failed to register document approval for document ${documentId}:`, error);
       // Non-blocking
     }
   }

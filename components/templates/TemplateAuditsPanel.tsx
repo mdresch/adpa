@@ -41,7 +41,7 @@ interface TemplateAudit {
   id: string
   template_id: string
   template_version: number
-  status: "pending" | "completed" | "failed"
+  status: "pending" | "processing" | "completed" | "failed"
   trigger_type: "lifecycle" | "manual" | "document_failure"
   overall_score: number | null
   governance_score: number | null
@@ -145,7 +145,7 @@ export function TemplateAuditsPanel({ templateId }: { templateId: string }) {
     if (!templateId || templateId === 'undefined') return
     try {
       if (showLoading) setLoading(true)
-      const data = await apiClient.get<{ audits: TemplateAudit[] }>(`/document-templates/${templateId}/audits`)
+      const data = await apiClient.get<{ audits: TemplateAudit[] }>(`/templates/${templateId}/audits`)
       setAudits(data.audits || [])
     } catch (err: any) {
       console.error("Failed to fetch template audits:", err)
@@ -160,10 +160,10 @@ export function TemplateAuditsPanel({ templateId }: { templateId: string }) {
     fetchAudits(true)
   }, [fetchAudits])
 
-  // Setup background polling if any audit is pending
+  // Setup background polling if any audit is pending or processing
   useEffect(() => {
-    const hasPending = audits.some(a => a.status === 'pending')
-    if (!hasPending) return
+    const hasInFlight = audits.some(a => a.status === 'pending' || a.status === 'processing')
+    if (!hasInFlight) return
 
     const interval = setInterval(() => {
       fetchAudits(false)
@@ -176,7 +176,7 @@ export function TemplateAuditsPanel({ templateId }: { templateId: string }) {
     if (triggering) return
     try {
       setTriggering(true)
-      await apiClient.post(`/document-templates/${templateId}/audit`)
+      await apiClient.post(`/templates/${templateId}/audit`)
       toast.success("Template audit triggered successfully. Running in background...")
       fetchAudits(false)
     } catch (err: any) {
@@ -188,7 +188,7 @@ export function TemplateAuditsPanel({ templateId }: { templateId: string }) {
   }
 
   const getVerdictDetails = (verdict: string | null, status: string) => {
-    if (status === 'pending') {
+    if (status === 'pending' || status === 'processing') {
       return {
         label: "AUDITING",
         color: "text-blue-400 border-blue-500/20 bg-blue-500/10",

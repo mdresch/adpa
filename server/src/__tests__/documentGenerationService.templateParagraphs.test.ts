@@ -86,6 +86,7 @@ describe('documentGenerationService template paragraph handling', () => {
     (pool.query as jest.Mock).mockResolvedValue({ rows: [] });
     (documentTemplateService.getTemplateGkgStrategy as jest.Mock).mockResolvedValue(null);
     process.env.LLM_INSIGHTS_STORE_BLOBS = 'true';
+    delete process.env.SINGLE_PROMPT_GENERATION;
   });
 
   it('generates a document when template_paragraphs is legacy non-array JSON', async () => {
@@ -633,6 +634,148 @@ describe('documentGenerationService template paragraph handling', () => {
       // this is what prevents the duplicate document row.
       expect(result.documentId).toBe(existingDraftId);
       expect(result.documentId).not.toBe('11111111-1111-1111-1111-111111111111');
+    });
+  });
+
+  describe('content and variables fallback derivation (C1)', () => {
+    it('queries content, variables, and prompt_build_up in getTemplate', async () => {
+      const service = documentGenerationService as any;
+      (pool.query as jest.Mock).mockResolvedValueOnce({
+        rows: [
+          {
+            id: 'tpl-1',
+            name: 'DT L0',
+            framework: 'Construction',
+            content: { sections: [] },
+            variables: [],
+          },
+        ],
+      });
+
+      const tpl = await service.getTemplate('tpl-1');
+
+      expect(tpl).toMatchObject({ id: 'tpl-1', name: 'DT L0' });
+      const [sql] = (pool.query as jest.Mock).mock.calls[0];
+      expect(sql).toContain('content');
+      expect(sql).toContain('variables');
+      expect(sql).toContain('prompt_build_up');
+    });
+
+    it('derives sections from content.sections and injects declared variables when template_paragraphs is null', async () => {
+      const service = documentGenerationService as any;
+      jest.spyOn(service, 'getProjectContext').mockResolvedValue({
+        id: 'project-1',
+        name: 'DT Project',
+        framework: 'Construction',
+        status: 'active',
+        stakeholders: [],
+        documents: [],
+      });
+      jest.spyOn(service, 'getTemplate').mockResolvedValue({
+        id: 'tpl-dt-l0',
+        name: 'Construction Digital Twin L0',
+        framework: 'Construction',
+        template_paragraphs: null,
+        content: {
+          sections: [
+            { title: 'Title', content: '# Digital Twin L0\n**Project:** {{project_name}}', required: true },
+            {
+              title: 'Digital Twin Assets',
+              content: '```yaml\ndt_assets:\n  - external_id: "{{external_id_prefix}}zone-1"\n```',
+              required: true,
+            },
+          ],
+        },
+        variables: [
+          { name: 'project_name', type: 'text', required: false, description: 'Project name' },
+          { name: 'external_id_prefix', type: 'text', required: false, default: 'site::', description: 'ID prefix' },
+        ],
+      });
+      jest.spyOn(service, 'fetchContextItems').mockResolvedValue([]);
+
+      (unifiedAIService.generateStructuredObject as jest.Mock).mockResolvedValue({
+        object: {
+          sections: [
+            { heading: '## Title', goal: 'Render title.', informational_needs: 'Project name.' },
+            { heading: '## Digital Twin Assets', goal: 'Render YAML.', informational_needs: 'Assets.' },
+          ],
+        },
+      });
+      (unifiedAIService.generate as jest.Mock).mockImplementation(async ({ prompt }: { prompt: string }) => {
+        const heading = prompt.includes('## Title') ? '## Title' : '## Digital Twin Assets';
+        return {
+          content: `${heading}\n\nThis is mock content that is longer than fifty characters to pass draft validation.`,
+          usage: { total_tokens: 10 },
+        };
+      });
+
+      await documentGenerationService.generateDocument({
+        projectId: 'project-1',
+        templateId: 'tpl-dt-l0',
+        userPrompt: 'Generate L0 asset register.',
+        provider: 'google',
+        model: 'gemini-2.5-flash',
+        userId: 'user-1',
+      });
+
+      const planPrompt = (unifiedAIService.generateStructuredObject as jest.Mock).mock.calls[0][0].prompt;
+      expect(planPrompt).toContain('### Required Template Structure:');
+      expect(planPrompt).not.toContain('No pre-defined template structure is specified');
+      expect(planPrompt).toContain('**Digital Twin Assets**');
+      expect(planPrompt).toContain('dt_assets:');
+      expect(planPrompt).toContain('### Template Variables (Populate from Project Context):');
+      expect(planPrompt).toContain('`external_id_prefix`');
+      expect(planPrompt).toContain('default: "site::"');
+    });
+
+    it('derives sections from content.markdown headings when template_paragraphs is null', () => {
+      const service = documentGenerationService as any;
+      const derived = service.getTemplateParagraphs({
+        id: 'tpl-md',
+        name: 'Project Charter',
+        framework: 'PMBOK',
+        template_paragraphs: null,
+        content: {
+          markdown: '# Project Charter\n\n## 1. Purpose & Justification\nState business need.\n\n## 2. Scope & Objectives\nList objectives.',
+        },
+      });
+
+      expect(derived).toHaveLength(2);
+      expect(derived[0]).toMatchObject({
+        section_name: '1. Purpose & Justification',
+        order: 1,
+        required: true,
+      });
+      expect(derived[0].prompt_guidance).toContain('State business need.');
+      expect(derived[1]).toMatchObject({
+        section_name: '2. Scope & Objectives',
+        order: 2,
+        required: true,
+      });
+    });
+
+    it('prefers explicit template_paragraphs over content', () => {
+      const service = documentGenerationService as any;
+      const explicit = [
+        {
+          section_name: 'Explicit Section',
+          section_type: 'paragraph',
+          description: 'Explicit description',
+          required: true,
+          order: 1,
+        },
+      ];
+      const result = service.getTemplateParagraphs({
+        id: 'tpl-both',
+        name: 'Both',
+        framework: 'TOGAF',
+        template_paragraphs: explicit,
+        content: {
+          sections: [{ title: 'Should Be Ignored', content: 'Ignored', required: true }],
+        },
+      });
+
+      expect(result).toBe(explicit);
     });
   });
 });

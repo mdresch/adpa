@@ -2,6 +2,7 @@ import bcrypt from "bcryptjs"
 import { connectDatabase, getDatabasePool } from "./connection"
 import { logger } from "../utils/logger"
 import { randomUUID as uuidv4 } from 'crypto'
+import { seedCanonicalTemplates } from "./seed-canonical-templates"
 
 async function seedDatabase() {
   try {
@@ -12,10 +13,10 @@ async function seedDatabase() {
     const db = getDatabasePool()
 
     // Create admin user with fixed UUID
-    const adminId = "3a82e0e8-c54d-4f99-b1d7-e651ce101341"
+    let adminId = "3a82e0e8-c54d-4f99-b1d7-e651ce101341"
     const adminPassword = await bcrypt.hash("admin123", 12)
 
-    await db.query(`
+    const adminResult = await db.query(`
       INSERT INTO users (id, email, password_hash, name, role, permissions)
       VALUES ($1, $2, $3, $4, $5, $6)
       ON CONFLICT (email) DO UPDATE SET
@@ -23,6 +24,7 @@ async function seedDatabase() {
         name = EXCLUDED.name,
         role = EXCLUDED.role,
         permissions = EXCLUDED.permissions
+      RETURNING id
     `, [
       adminId,
       "admin@adpa.com",
@@ -59,6 +61,8 @@ async function seedDatabase() {
         "jobs.admin": true,
       })
     ])
+    // An existing admin row (e.g. from migrations) keeps its own id; use it for FKs below
+    adminId = adminResult.rows[0].id
 
     // Create demo user with fixed UUID
     const userId = "b1f3d2c4-e5a6-4b7c-8d9e-f0a1b2c3d4e5"
@@ -569,6 +573,10 @@ async function seedDatabase() {
     await syncConstructionTemplate(dtLevel0TemplateId, dtL0Content, dtL0Vars)
     await syncConstructionTemplate(dtLevel1TemplateId, dtL1Content, dtL1Vars)
     await syncConstructionTemplate(dtLevel2TemplateId, dtL2Content, dtL2Vars)
+
+    // Populate system_prompt, template_paragraphs, and gkg_context_strategy on core templates
+    // and seed the 5 approved BABOK v3 Perspectives templates (CBA-30) idempotently.
+    await seedCanonicalTemplates(db, adminId)
 
     // Create sample project
     const projectId = "e3f4a5b6-c7d8-4901-adef-123456789bcd"

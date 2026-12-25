@@ -20,6 +20,34 @@ import type {
 } from './types'
 
 export class DocumentTemplateService {
+  private isAdminUser(user: AuthenticatedUser): boolean {
+    const role = user.role?.toLowerCase()
+    return role === 'admin' || role === 'super_admin'
+  }
+
+  private isSuperAdminUser(user: AuthenticatedUser): boolean {
+    return user.role?.toLowerCase() === 'super_admin'
+  }
+
+  private canReadCachedTemplate(template: any, user: AuthenticatedUser): boolean {
+    if (this.isAdminUser(user)) return true
+    if (template?.is_public === true) return true
+    if (template?.template_scope === 'standard') return true
+    return template?.created_by === user.id
+  }
+
+  private parseCachedTemplate(cached: unknown): DocumentTemplate | null {
+    if (!cached) return null
+    if (typeof cached === 'string') {
+      try {
+        return JSON.parse(cached) as DocumentTemplate
+      } catch {
+        return null
+      }
+    }
+    return cached as DocumentTemplate
+  }
+
   /**
    * Get paginated list of templates
    */
@@ -120,21 +148,26 @@ export class DocumentTemplateService {
    * Get template by ID
    */
   async getTemplateById(id: string, user: AuthenticatedUser): Promise<DocumentTemplate | null> {
-    // Check cache first
+    // Check cache first, then enforce authorization before returning
     const cacheKey = `template:${id}`
     const cached = await cache.get(cacheKey)
-    if (cached) {
-      return cached as DocumentTemplate
+    const parsedCached = this.parseCachedTemplate(cached)
+    if (parsedCached) {
+      if (!this.canReadCachedTemplate(parsedCached, user)) {
+        return null
+      }
+      return parsedCached
     }
 
+    const isAdmin = this.isAdminUser(user)
     const result = await pool.query(
       `
       SELECT t.*, u.name as created_by_name
       FROM templates t
       LEFT JOIN users u ON t.created_by = u.id
-      WHERE t.id = $1 AND (t.is_public = true OR t.created_by = $2) AND t.deleted_at IS NULL
+      WHERE t.id = $1 AND ($3::boolean OR t.is_public = true OR t.template_scope = 'standard' OR t.created_by = $2) AND t.deleted_at IS NULL
     `,
-      [id, user.id]
+      [id, user.id, isAdmin]
     )
 
     if (result.rows.length === 0) {
@@ -143,7 +176,7 @@ export class DocumentTemplateService {
 
     const template = result.rows[0]
 
-    // Cache the template
+    // Cache the template object directly (cache.set handles JSON serialization)
     await cache.set(cacheKey, template, 3600) // 1 hour
 
     return template
@@ -168,15 +201,16 @@ export class DocumentTemplateService {
    * Create new template
    */
   async createTemplate(data: CreateTemplateRequest, user: AuthenticatedUser): Promise<DocumentTemplate> {
-    const { 
-      name, 
-      description, 
-      framework, 
-      category, 
-      content, 
-      variables = [], 
-      is_public = false, 
-      system_prompt, 
+    const {
+      name,
+      description,
+      framework,
+      category,
+      content,
+      variables = [],
+      is_public = false,
+      prompt_version,
+      system_prompt,
       context_injection_config,
       prompt_build_up,
       template_paragraphs,
@@ -187,10 +221,10 @@ export class DocumentTemplateService {
     const result = await pool.query(
       `
       INSERT INTO templates (
-        id, name, description, framework, category, content, variables, is_public, 
-        created_by, system_prompt, context_injection_config, prompt_build_up, template_paragraphs, gkg_context_strategy
+        id, name, description, framework, category, content, variables, is_public,
+        created_by, system_prompt, context_injection_config, prompt_build_up, template_paragraphs, gkg_context_strategy, prompt_version
       )
-      VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14)
+      VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15)
       RETURNING *
     `,
       [
@@ -203,11 +237,12 @@ export class DocumentTemplateService {
         JSON.stringify(variables),
         is_public,
         user.id,
-        system_prompt || null,
+        system_prompt ?? null,
         context_injection_config ? JSON.stringify(context_injection_config) : null,
         prompt_build_up ? JSON.stringify(prompt_build_up) : null,
         template_paragraphs ? JSON.stringify(template_paragraphs) : null,
         gkg_context_strategy ? JSON.stringify(gkg_context_strategy) : null,
+        prompt_version ?? 1,
       ]
     )
 
@@ -230,15 +265,16 @@ export class DocumentTemplateService {
    * Update template
    */
   async updateTemplate(id: string, data: UpdateTemplateRequest, user: AuthenticatedUser): Promise<DocumentTemplate | null> {
-    const { 
-      name, 
-      description, 
-      framework, 
-      category, 
-      content, 
-      variables, 
-      is_public, 
-      system_prompt, 
+    const {
+      name,
+      description,
+      framework,
+      category,
+      content,
+      variables,
+      is_public,
+      prompt_version,
+      system_prompt,
       context_injection_config,
       prompt_build_up,
       template_paragraphs,
@@ -247,7 +283,7 @@ export class DocumentTemplateService {
 
     // Check if template exists and user has permission
     const templateCheck = await pool.query(
-      "SELECT created_by FROM templates WHERE id = $1 AND deleted_at IS NULL",
+      "SELECT created_by, is_read_only, template_scope FROM templates WHERE id = $1 AND deleted_at IS NULL",
       [id]
     )
 
@@ -257,43 +293,61 @@ export class DocumentTemplateService {
 
     const template = templateCheck.rows[0]
 
-    if (template.created_by !== user.id && user.role !== "admin") {
+    if ((template.is_read_only === true || template.template_scope === 'standard') && !this.isSuperAdminUser(user)) {
       throw new Error("Access denied")
     }
 
+    if (template.created_by !== user.id && !this.isAdminUser(user)) {
+      throw new Error("Access denied")
+    }
+
+    const hasSystemPrompt = system_prompt !== undefined
+    const coreFieldsChanged =
+      content !== undefined ||
+      variables !== undefined ||
+      hasSystemPrompt ||
+      template_paragraphs !== undefined ||
+      context_injection_config !== undefined ||
+      prompt_build_up !== undefined ||
+      gkg_context_strategy !== undefined
+
     const result = await pool.query(
       `
-      UPDATE templates 
+      UPDATE templates
       SET name = COALESCE($1, name),
           description = COALESCE($2, description),
           framework = COALESCE($3, framework),
           category = COALESCE($4, category),
           content = COALESCE($5, content),
           variables = COALESCE($6, variables),
-          is_public = false,
-          development_status = 'testing',
-          system_prompt = COALESCE($8, system_prompt),
+          is_public = COALESCE($7, is_public),
+          development_status = CASE WHEN $15 THEN 'testing' ELSE development_status END,
+          system_prompt = CASE WHEN $14 THEN $8 ELSE system_prompt END,
           context_injection_config = COALESCE($9, context_injection_config),
           prompt_build_up = COALESCE($10, prompt_build_up),
           template_paragraphs = COALESCE($11, template_paragraphs),
           gkg_context_strategy = COALESCE($12, gkg_context_strategy),
+          prompt_version = COALESCE($13, prompt_version),
           updated_at = CURRENT_TIMESTAMP
-      WHERE id = $13
+      WHERE id = $16
       RETURNING *
     `,
       [
-        name,
-        description,
-        framework,
-        category,
+        name ?? null,
+        description ?? null,
+        framework ?? null,
+        category ?? null,
         content ? JSON.stringify(content) : null,
         variables ? JSON.stringify(variables) : null,
-        is_public,
-        system_prompt || null,
+        is_public ?? null,
+        hasSystemPrompt ? (system_prompt ?? null) : null,
         context_injection_config ? JSON.stringify(context_injection_config) : null,
         prompt_build_up ? JSON.stringify(prompt_build_up) : null,
         template_paragraphs ? JSON.stringify(template_paragraphs) : null,
         gkg_context_strategy ? JSON.stringify(gkg_context_strategy) : null,
+        prompt_version ?? null,
+        hasSystemPrompt,
+        coreFieldsChanged,
         id,
       ]
     )
@@ -328,7 +382,7 @@ export class DocumentTemplateService {
   async deleteTemplate(id: string, user: AuthenticatedUser): Promise<boolean> {
     // Check if template exists and user has permission
     const templateCheck = await pool.query(
-      "SELECT created_by, name FROM templates WHERE id = $1",
+      "SELECT created_by, name, is_read_only, template_scope FROM templates WHERE id = $1",
       [id]
     )
 
@@ -338,7 +392,11 @@ export class DocumentTemplateService {
 
     const template = templateCheck.rows[0]
 
-    if (template.created_by !== user.id && user.role !== "admin") {
+    if ((template.is_read_only === true || template.template_scope === 'standard') && !this.isSuperAdminUser(user)) {
+      throw new Error("Access denied")
+    }
+
+    if (template.created_by !== user.id && !this.isAdminUser(user)) {
       throw new Error("Access denied")
     }
 
@@ -391,8 +449,11 @@ export class DocumentTemplateService {
 
     const result = await pool.query(
       `
-      INSERT INTO templates (id, name, description, framework, category, content, variables, is_public, created_by)
-      VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
+      INSERT INTO templates (
+        id, name, description, framework, category, content, variables, is_public, created_by,
+        system_prompt, context_injection_config, prompt_build_up, template_paragraphs, gkg_context_strategy
+      )
+      VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14)
       RETURNING *
     `,
       [
@@ -405,6 +466,11 @@ export class DocumentTemplateService {
         original.variables,
         is_public,
         user.id,
+        original.system_prompt ?? null,
+        original.context_injection_config ?? null,
+        original.prompt_build_up ?? null,
+        original.template_paragraphs ?? null,
+        original.gkg_context_strategy ?? null,
       ]
     )
 
@@ -444,7 +510,7 @@ export class DocumentTemplateService {
     const offset = (page - 1) * limit
 
     // If user is admin, allow viewing all deleted templates; otherwise restrict to templates deleted by the current user
-    const isAdmin = user.role === "admin"
+    const isAdmin = this.isAdminUser(user)
 
     let query = `SELECT t.*, u.name as created_by_name FROM templates t LEFT JOIN users u ON t.created_by = u.id WHERE t.deleted_at IS NOT NULL`
     const params: any[] = []
@@ -486,7 +552,7 @@ export class DocumentTemplateService {
    */
   async restoreTemplate(id: string, user: AuthenticatedUser): Promise<DocumentTemplate | null> {
     const templateCheck = await pool.query(
-      "SELECT created_by FROM templates WHERE id = $1 AND deleted_at IS NOT NULL",
+      "SELECT created_by, is_read_only, template_scope FROM templates WHERE id = $1 AND deleted_at IS NOT NULL",
       [id]
     )
 
@@ -495,7 +561,10 @@ export class DocumentTemplateService {
     }
 
     const template = templateCheck.rows[0]
-    if (template.created_by !== user.id && user.role !== "admin") {
+    if ((template.is_read_only === true || template.template_scope === 'standard') && !this.isSuperAdminUser(user)) {
+      throw new Error("Access denied")
+    }
+    if (template.created_by !== user.id && !this.isAdminUser(user)) {
       throw new Error("Access denied")
     }
 
@@ -516,7 +585,7 @@ export class DocumentTemplateService {
    */
   async permanentlyDeleteTemplate(id: string, user: AuthenticatedUser): Promise<boolean> {
     const templateCheck = await pool.query(
-      "SELECT created_by FROM templates WHERE id = $1 AND deleted_at IS NOT NULL",
+      "SELECT created_by, is_read_only, template_scope FROM templates WHERE id = $1 AND deleted_at IS NOT NULL",
       [id]
     )
 
@@ -525,7 +594,10 @@ export class DocumentTemplateService {
     }
 
     const template = templateCheck.rows[0]
-    if (template.created_by !== user.id && user.role !== "admin") {
+    if ((template.is_read_only === true || template.template_scope === 'standard') && !this.isSuperAdminUser(user)) {
+      throw new Error("Access denied")
+    }
+    if (template.created_by !== user.id && !this.isAdminUser(user)) {
       throw new Error("Access denied")
     }
 

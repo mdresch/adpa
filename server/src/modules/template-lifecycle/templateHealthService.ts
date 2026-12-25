@@ -127,12 +127,16 @@ class TemplateHealthService {
       [templateId]
     )
 
-    if (result.rows.length === 0 || result.rows[0].total_count === 0) {
+    if (result.rows.length === 0) {
       return 0
     }
 
     const successCount = Number(result.rows[0].success_count)
     const totalCount = Number(result.rows[0].total_count)
+
+    if (!Number.isFinite(totalCount) || totalCount <= 0 || !Number.isFinite(successCount)) {
+      return 0
+    }
 
     return Math.round((successCount / totalCount) * 100)
   }
@@ -151,11 +155,12 @@ class TemplateHealthService {
       [templateId]
     )
 
-    if (result.rows.length === 0 || result.rows[0].avg_score === null) {
+    if (result.rows.length === 0 || result.rows[0].avg_score === null || result.rows[0].avg_score === undefined) {
       return 0
     }
 
-    return Math.round(result.rows[0].avg_score)
+    const avgScore = Number(result.rows[0].avg_score)
+    return Number.isFinite(avgScore) ? Math.round(avgScore) : 0
   }
 
   /**
@@ -183,7 +188,7 @@ class TemplateHealthService {
       [templateId]
     )
 
-    return Number(result.rows[0].count)
+    return Number(result.rows[0]?.count) || 0
   }
 
   /**
@@ -198,7 +203,7 @@ class TemplateHealthService {
       [templateId]
     )
 
-    return Number(result.rows[0].count)
+    return Number(result.rows[0]?.count) || 0
   }
 
   /**
