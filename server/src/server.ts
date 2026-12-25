@@ -157,6 +157,7 @@ import digitalTwinTriggersRoutes from "./routes/digital-twin-triggers"
 import digitalTwinIngestionRoutes from "./routes/digital-twin-ingestion"
 import digitalTwinExportRoutes from "./routes/digital-twin-export"
 import digitalTwinAnalyticsRoutes from "./routes/digital-twin-analytics"
+import analyticsRoutes from "./routes/analyticsRoutes"
 import digitalTwinConnectorsRoutes from "./routes/digital-twin-connectors"
 import mediaRoutes from "./routes/mediaRoutes"
 import healthRoutes from "./routes/health"
@@ -364,6 +365,7 @@ app.use("/api/digital-twin/triggers", digitalTwinTriggersRoutes)
 app.use("/api/digital-twin/ingestion", digitalTwinIngestionRoutes)
 app.use("/api/digital-twin/export", digitalTwinExportRoutes)
 app.use("/api/digital-twin/analytics", digitalTwinAnalyticsRoutes)
+app.use("/api/analytics", analyticsRoutes)
 app.use("/api/digital-twin-connectors", digitalTwinConnectorsRoutes)
 app.use("/api/entities", entityBaselineRoutes)
 app.use("/api/emergency-meetings", emergencyMeetingsRoutes)

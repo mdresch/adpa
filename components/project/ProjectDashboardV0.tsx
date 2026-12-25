@@ -155,7 +155,7 @@ export default function ProjectDashboardV0({ projectId }: ProjectDashboardV0Prop
   const fetchProjectData = async () => {
     if (!projectId || projectId === 'undefined') return
     try {
-      const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/projects/${projectId}`, {
+      const response = await fetch(`/api/projects/${projectId}`, {
         headers: {
           'Authorization': `Bearer ${localStorage.getItem('auth_token')}`
         }
@@ -174,7 +174,7 @@ export default function ProjectDashboardV0({ projectId }: ProjectDashboardV0Prop
   const fetchDocuments = async () => {
     if (!projectId || projectId === 'undefined') return
     try {
-      const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/documents/project/${projectId}?limit=100`, {
+      const response = await fetch(`/api/documents/project/${projectId}?limit=100`, {
         headers: {
           'Authorization': `Bearer ${localStorage.getItem('auth_token')}`
         }
@@ -192,7 +192,7 @@ export default function ProjectDashboardV0({ projectId }: ProjectDashboardV0Prop
   const fetchBaselines = async () => {
     if (!projectId || projectId === 'undefined') return
     try {
-      const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/baselines/project/${projectId}`, {
+      const response = await fetch(`/api/baselines/project/${projectId}`, {
         headers: {
           'Authorization': `Bearer ${localStorage.getItem('auth_token')}`
         }
@@ -218,7 +218,7 @@ export default function ProjectDashboardV0({ projectId }: ProjectDashboardV0Prop
       setExtractionStatus("Starting extraction...")
 
       // Get AI providers to use default provider/model
-      const providersResponse = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/ai-providers`, {
+      const providersResponse = await fetch(`/api/ai-providers`, {
         headers: {
           'Authorization': `Bearer ${localStorage.getItem('auth_token')}`
         }
@@ -269,7 +269,7 @@ export default function ProjectDashboardV0({ projectId }: ProjectDashboardV0Prop
       // Only include documentIds if it's a valid array (not undefined/null)
       // If undefined, omit it to extract from all documents
 
-      const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/project-data-extraction/extract`, {
+      const response = await fetch(`/api/project-data-extraction/extract`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -291,7 +291,7 @@ export default function ProjectDashboardV0({ projectId }: ProjectDashboardV0Prop
       const jobId = data.jobId
       const pollInterval = setInterval(async () => {
         try {
-          const statusResponse = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/project-data-extraction/status/${jobId}`, {
+          const statusResponse = await fetch(`/api/project-data-extraction/status/${jobId}`, {
             headers: {
               'Authorization': `Bearer ${localStorage.getItem('auth_token')}`
             }
@@ -341,7 +341,7 @@ export default function ProjectDashboardV0({ projectId }: ProjectDashboardV0Prop
     if (!projectId || projectId === 'undefined') return
     try {
       setLoadingEntities(true)
-      const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/project-data-extraction/results/${projectId}`, {
+      const response = await fetch(`/api/project-data-extraction/results/${projectId}`, {
         headers: {
           'Authorization': `Bearer ${localStorage.getItem('auth_token')}`
         }

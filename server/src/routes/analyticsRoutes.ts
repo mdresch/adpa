@@ -187,4 +187,24 @@ router.get('/rag/timeseries', async (req: Request, res: Response) => {
     }
 });
 
+/**
+ * GET /api/analytics/pmbok8-domains/:projectId
+ * Returns PMBOK 8 domain health and coverage analytics for a project.
+ */
+router.get('/pmbok8-domains/:projectId', async (req: Request, res: Response) => {
+    const { projectId } = req.params;
+    const emptyHealth = { score: 0, status: 'needs_attention' };
+    res.json({
+        projectId,
+        overallHealth: emptyHealth,
+        domains: {
+            team: { health: emptyHealth, total_violations: 0, active_agreements: 0 },
+            developmentApproach: { health: emptyHealth, cadence_count: 0 },
+            projectWork: { health: emptyHealth, active_work_items: 0 },
+            measurement: { health: emptyHealth, kpi_count: 0 },
+            uncertainty: { health: emptyHealth, open_risks: 0 }
+        }
+    });
+});
+
 export default router;
