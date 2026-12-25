@@ -186,7 +186,8 @@ export class DocumentGeneratorController {
       }
 
       const outputDir = process.env.DOCUMENT_OUTPUT_DIR || './generated-documents'
-      const filePath = `${outputDir}/${decodeURIComponent(filename)}`
+      // Express has already decoded the parameter; decoding again would bypass the check above.
+      const filePath = `${outputDir}/${filename}`
 
       // Check if file exists
       try {
