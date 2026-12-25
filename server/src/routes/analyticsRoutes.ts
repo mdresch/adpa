@@ -50,8 +50,8 @@ router.get('/rag', authenticateToken, async (req: Request, res: Response) => {
 router.get('/rag/errors', authenticateToken, async (req: Request, res: Response) => {
     try {
         const { limit = '50', timeRange = '168' } = req.query; // Default 7 days
-        const hours = parseInt(timeRange as string, 10);
-        const rowLimit = parseInt(limit as string, 10);
+        const hours = parseInt(timeRange as string, 10) || 168;
+        const rowLimit = parseInt(limit as string, 10) || 50;
 
         const result = await pool.query(`
             SELECT 
