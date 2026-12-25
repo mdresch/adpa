@@ -1,5 +1,6 @@
 import { Router, Request, Response } from 'express';
 import { pool } from '../database/connection';
+import { authenticateToken } from '../middleware/auth';
 import { logger } from '../utils/logger';
 
 const router = Router();
@@ -8,7 +9,7 @@ const router = Router();
  * GET /api/analytics/rag
  * Retrieve RAG analytics summary
  */
-router.get('/rag', async (req: Request, res: Response) => {
+router.get('/rag', authenticateToken, async (req: Request, res: Response) => {
     try {
         const { timeRange = '24' } = req.query;
         const hours = parseInt(timeRange as string, 10) || 24;
@@ -46,7 +47,7 @@ router.get('/rag', async (req: Request, res: Response) => {
  * GET /api/analytics/rag/errors
  * Retrieve recent RAG errors
  */
-router.get('/rag/errors', async (req: Request, res: Response) => {
+router.get('/rag/errors', authenticateToken, async (req: Request, res: Response) => {
     try {
         const { limit = '50', timeRange = '168' } = req.query; // Default 7 days
         const hours = parseInt(timeRange as string, 10);
@@ -83,7 +84,7 @@ router.get('/rag/errors', async (req: Request, res: Response) => {
  * GET /api/analytics/rag/performance
  * Retrieve performance metrics
  */
-router.get('/rag/performance', async (req: Request, res: Response) => {
+router.get('/rag/performance', authenticateToken, async (req: Request, res: Response) => {
     try {
         const { timeRange = '24' } = req.query;
         const hours = parseInt(timeRange as string, 10) || 24;
@@ -141,7 +142,7 @@ router.get('/rag/performance', async (req: Request, res: Response) => {
  * GET /api/analytics/rag/timeseries
  * Retrieve time-series data for charts
  */
-router.get('/rag/timeseries', async (req: Request, res: Response) => {
+router.get('/rag/timeseries', authenticateToken, async (req: Request, res: Response) => {
     try {
         const { days = '7', operation = 'ingest' } = req.query;
         const daysBack = parseInt(days as string, 10) || 7;
@@ -191,7 +192,7 @@ router.get('/rag/timeseries', async (req: Request, res: Response) => {
  * GET /api/analytics/pmbok8-domains/:projectId
  * Returns PMBOK 8 domain health and coverage analytics for a project.
  */
-router.get('/pmbok8-domains/:projectId', async (req: Request, res: Response) => {
+router.get('/pmbok8-domains/:projectId', authenticateToken, async (req: Request, res: Response) => {
     const { projectId } = req.params;
     const emptyHealth = { score: 0, status: 'needs_attention' };
     res.json({
