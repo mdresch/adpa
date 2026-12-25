@@ -2,7 +2,7 @@ import { AIGenerationJobService } from '../../services/jobs/AIGenerationJobServi
 import { documentGenerationService } from '../../services/documentGenerationService';
 import { aiService } from '../../services/aiService';
 import { pool } from '../../database/connection';
-import { notificationService } from '../../services/notificationService';
+import { emailNotificationService } from '../../services/emailNotificationService';
 
 jest.mock('crypto', () => ({
   ...jest.requireActual('crypto'),
@@ -57,9 +57,9 @@ jest.mock('../../services/unifiedAIService', () => ({
   },
 }));
 
-jest.mock('../../services/notificationService', () => ({
-  notificationService: {
-    sendNotification: jest.fn().mockResolvedValue([]),
+jest.mock('../../services/emailNotificationService', () => ({
+  emailNotificationService: {
+    sendEmail: jest.fn().mockResolvedValue(true),
   },
 }));
 
@@ -92,6 +92,28 @@ describe('Document Generation E2E Pipeline', () => {
       if (queryText.includes('FROM template_paragraphs') || queryText.includes('template_paragraphs WHERE')) {
         return Promise.resolve({ rows: [{ id: 'para-1', template_id: 'tmpl-xyz', order: 1, section_name: 'Summary', section_type: 'SUMMARY', required: true }], rowCount: 1 });
       }
+      // approvalWorkflowService.registerDocumentApproval: the seeded
+      // document_approval workflow, the created request and its reviewer.
+      if (queryText.includes('FROM approval_workflows')) {
+        return Promise.resolve({
+          rows: [{
+            id: 'wf-1',
+            workflow_type: 'document_approval',
+            sla_hours: 72,
+            critical_sla_hours: 24,
+            approval_stages: [
+              { stage: 1, name: 'Document Review', approver_role: 'reviewer', required_approvals: 1, approval_type: 'any', timeout_hours: 72 }
+            ]
+          }],
+          rowCount: 1
+        });
+      }
+      if (queryText.includes('INSERT INTO approval_requests') || queryText.includes('SELECT ar.*, p.name')) {
+        return Promise.resolve({ rows: [{ id: 'approval-1', title: 'Approval', priority: 'medium', severity: 'medium', current_stage: 1, sla_deadline: new Date() }], rowCount: 1 });
+      }
+      if (queryText.includes('SELECT astep.*, u.email')) {
+        return Promise.resolve({ rows: [{ id: 'step-1', approver_user_id: 'user-001', email: 'reviewer@example.com', user_name: 'Reviewer' }], rowCount: 1 });
+      }
       // Concurrency claim guard (AIGenerationJobService.processJob): must succeed
       // so this test exercises the real pipeline rather than hitting the
       // "already claimed by another live invocation" skip path.
@@ -100,6 +122,9 @@ describe('Document Generation E2E Pipeline', () => {
       }
       return Promise.resolve({ rows: [], rowCount: 0 });
     });
+
+    // createApprovalRequest runs in a transaction on a dedicated client.
+    (pool.connect as jest.Mock).mockResolvedValue({ query: pool.query, release: jest.fn() });
   });
 
   it('generates a document, saves it, queues entity extraction, and queues approval request', async () => {
@@ -159,16 +184,16 @@ describe('Document Generation E2E Pipeline', () => {
     // 4. Verify Approval Request was inserted
     expect(mockDb.query).toHaveBeenCalledWith(
       expect.stringContaining('INSERT INTO approval_requests'),
-      expect.arrayContaining(['document_generation', 'new-doc-id', 'pending'])
+      expect.arrayContaining(['document_approval', 'new-doc-id', 'pending'])
+    );
+    expect(mockDb.query).toHaveBeenCalledWith(
+      expect.stringContaining("SET status = 'pending_approval'"),
+      ['new-doc-id']
     );
 
-    // 5. Verify Notification was sent
-    expect(notificationService.sendNotification).toHaveBeenCalledWith(
-      expect.objectContaining({
-        notification_type: 'APPROVAL_REQUEST',
-        reference_id: 'new-doc-id',
-        project_id: 'proj-789'
-      })
+    // 5. Verify the reviewer was notified
+    expect(emailNotificationService.sendEmail).toHaveBeenCalledWith(
+      expect.objectContaining({ to: 'reviewer@example.com' })
     );
   });
 });
